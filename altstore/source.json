@@ -33,7 +33,7 @@
           "date": "2026-12-25",
           "localizedDescription": "Erste öffentliche Vorabversion.\n\nEnthalten: Chat, Flüstern, private Räume, Voice und Bildschirm teilen mit Ende-zu-Ende-Verschlüsselung, Konto-Tresor mit Wiederherstellungsschlüssel, selbstlöschende Nachrichten, lokale Benachrichtigungen mit Schnellantwort und Zugriff über die Dateien-App.\n\nNoch offen: Test auf echter Hardware, QR-Codes scannen (der Ziffernvergleich funktioniert) und Push-Benachrichtigungen bei geschlossener App (APNs).",
           "downloadURL": "https://github.com/rWin-exe/inferno-messenger/releases/download/v0.1.0/Inferno-0.1.0-ios.ipa",
-          "size": 51993833,
+          "size": 52591787,
           "minOSVersion": "15.0"
         }
       ],
