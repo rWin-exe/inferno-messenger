@@ -1,0 +1,71 @@
+[Unit]
+Description=Inferno Messenger Server
+Documentation=https://github.com/rWin-exe/inferno-messenger/blob/main/docs/DEPLOYMENT.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# The server reports when it is ready and when it shuts down: "systemctl
+# start" returns once clients can connect, and a start that fails shows as
+# failed.
+Type=notify
+# The first start creates the database and the TLS certificate.
+TimeoutStartSec=120
+User=inferno
+Group=inferno
+WorkingDirectory=/opt/inferno
+# Self-contained publish (default via scripts/publish.sh):
+ExecStart=/opt/inferno/Inferno.Server
+# Framework-dependent alternative:
+# ExecStart=/usr/bin/dotnet /opt/inferno/Inferno.Server.dll
+Restart=on-failure
+RestartSec=5
+
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=Inferno__DataDirectory=/var/lib/inferno
+# PublicHost is set in /opt/inferno/appsettings.Production.json, BEFORE the
+# first start, so that it lands in the TLS certificate SAN. An environment
+# variable overrides that file; use the line below only if you prefer to
+# configure it here.
+# Environment=Inferno__PublicHost=inferno.example.com
+
+# Optional: keep a passphrase-protected copy of the attachment keys beside the
+# attachments and restore lost keys from it (docs/DEPLOYMENT.md). Prefer an
+# EnvironmentFile readable only by root for the passphrase.
+# Environment=Inferno__Attachments__KeyBackupPassphrase=a-long-passphrase-kept-elsewhere
+
+# Optional one-time admin seed. Remove both lines after the first successful
+# start; they are readable from the process environment while present.
+# Environment=INFERNO_ADMIN_USERNAME=admin
+# Environment=INFERNO_ADMIN_PASSWORD=change-me-to-a-long-passphrase
+
+# Hardening: the server only needs to write to its data directory.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ProtectKernelLogs=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+UMask=0077
+ReadWritePaths=/var/lib/inferno
+
+# The defaults (5443/tcp, 5444/udp, 5080/tcp) need no capabilities at all.
+# Only if Inferno must bind a port below 1024, replace the empty bounding set
+# with the two commented lines.
+CapabilityBoundingSet=
+# CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+# AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target

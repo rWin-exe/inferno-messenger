@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Inferno.Client/Inferno.Client.csproj" />
+    <Project Path="src/Inferno.Server/Inferno.Server.csproj" />
+    <Project Path="src/Inferno.Shared/Inferno.Shared.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Inferno.Tests/Inferno.Tests.csproj" />
+    <Project Path="tests/Inferno.IntegrationTests/Inferno.IntegrationTests.csproj" />
+    <Project Path="tests/Inferno.Client.Mobile.BuildCheck/Inferno.Client.Mobile.BuildCheck.csproj" />
+    <Project Path="tests/Inferno.Client.Mobile.Tests/Inferno.Client.Mobile.Tests.csproj" />
+  </Folder>
+</Solution>

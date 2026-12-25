@@ -1,0 +1,49 @@
+{
+  "name": "Inferno",
+  "subtitle": "Your server. Your crew. Nobody listens in.",
+  "description": "Unsigned iOS builds of Inferno for AltStore Classic. Inferno is voice and chat for your crew, on your own server: no cloud, no tracking, no ads. Whispers, private rooms, voice and screen sharing are always end-to-end encrypted.",
+  "iconURL": "https://raw.githubusercontent.com/rWin-exe/inferno-messenger/main/website/assets/img/icon-512.png",
+  "headerURL": "https://raw.githubusercontent.com/rWin-exe/inferno-messenger/main/website/assets/img/og-image.jpg",
+  "website": "https://github.com/rWin-exe/inferno-messenger",
+  "tintColor": "#E8A25A",
+  "nsfw": false,
+  "featuredApps": [
+    "net.inferno.messenger.ios"
+  ],
+  "apps": [
+    {
+      "name": "Inferno",
+      "bundleIdentifier": "net.inferno.messenger.ios",
+      "developerName": "Inferno / rWin-exe",
+      "subtitle": "Voice and chat for your crew",
+      "localizedDescription": "Dein Server. Deine Crew. Keiner hört mit.\n\nInferno ist Voice und Chat für deine Crew – auf eurem eigenen Server, ohne Cloud, ohne Tracking, ohne Werbung. Flüstern und private Räume sind immer Ende-zu-Ende-verschlüsselt, Voice und Bildschirm teilen in jedem Raum. Die iOS-App bietet dieselben Funktionen für Chat, Flüstern, Räume und Voice wie die Apps für Desktop und Android.\n\nHinweis: Vorabversion, noch experimentell und nicht auf echter Hardware getestet. Der Build ist unsigniert; AltStore signiert ihn mit deinem eigenen Apple-Account. Zum Installieren brauchst du AltStore Classic bzw. AltServer.",
+      "iconURL": "https://raw.githubusercontent.com/rWin-exe/inferno-messenger/main/website/assets/img/icon-512.png",
+      "tintColor": "#E8A25A",
+      "category": "social",
+      "screenshots": [
+        "https://raw.githubusercontent.com/rWin-exe/inferno-messenger/main/docs/screenshots/mobile-chats.png",
+        "https://raw.githubusercontent.com/rWin-exe/inferno-messenger/main/docs/screenshots/mobile-chat.png",
+        "https://raw.githubusercontent.com/rWin-exe/inferno-messenger/main/docs/screenshots/mobile-screen-share.png",
+        "https://raw.githubusercontent.com/rWin-exe/inferno-messenger/main/docs/screenshots/mobile-welcome.png"
+      ],
+      "versions": [
+        {
+          "version": "0.1.0",
+          "buildVersion": "1",
+          "date": "2026-12-25",
+          "localizedDescription": "Erste öffentliche Vorabversion.\n\nEnthalten: Chat, Flüstern, private Räume, Voice und Bildschirm teilen mit Ende-zu-Ende-Verschlüsselung, Konto-Tresor mit Wiederherstellungsschlüssel, selbstlöschende Nachrichten, lokale Benachrichtigungen mit Schnellantwort und Zugriff über die Dateien-App.\n\nNoch offen: Test auf echter Hardware, QR-Codes scannen (der Ziffernvergleich funktioniert) und Push-Benachrichtigungen bei geschlossener App (APNs).",
+          "downloadURL": "https://github.com/rWin-exe/inferno-messenger/releases/download/v0.1.0/Inferno-0.1.0-ios.ipa",
+          "size": 51993833,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSMicrophoneUsageDescription": "Inferno benötigt das Mikrofon für Voice-Chat und Push-to-Talk.",
+          "NSLocalNetworkUsageDescription": "Inferno verbindet sich mit deinem selbst gehosteten Messenger-Server."
+        }
+      }
+    }
+  ]
+}

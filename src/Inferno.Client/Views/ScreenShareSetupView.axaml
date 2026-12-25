@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Inferno.Client.Localization"
+        xmlns:vm="using:Inferno.Client.ViewModels"
+        xmlns:models="using:Inferno.Client.Models"
+        x:Class="Inferno.Client.Views.ScreenShareSetupView"
+        x:DataType="vm:ScreenShareSetupViewModel"
+        x:CompileBindings="True">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,18">
+      <StackPanel Spacing="4">
+        <TextBlock Text="Bildschirmfreigabe" FontSize="{DynamicResource FontSizeTitle}" FontWeight="SemiBold" loc:AppLocalization.Translate="True" />
+        <TextBlock Text="Wähle, was du teilst, wie flüssig und wie scharf. Die Freigabe endet, wenn du das Voice verlässt."
+                   FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+      </StackPanel>
+    </Border>
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Margin="24,20" Spacing="16">
+        <StackPanel Spacing="6">
+          <TextBlock Text="QUELLE" Classes="overline" loc:AppLocalization.Translate="True" />
+          <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
+                    HorizontalAlignment="Stretch" MinHeight="38">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="models:ScreenShareSourceOption">
+                <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeFootnote}" TextTrimming="CharacterEllipsis" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBlock Text="Fenster werden unter X11 und Windows erkannt."
+                     FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="14">
+          <StackPanel Spacing="6">
+            <TextBlock Text="BILDER PRO SEKUNDE" Classes="overline" loc:AppLocalization.Translate="True" />
+            <ComboBox ItemsSource="{Binding FpsOptions}" SelectedItem="{Binding SelectedFps}"
+                      HorizontalAlignment="Stretch" MinHeight="38" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="6">
+            <TextBlock Text="BREITE IN PIXELN, HÖCHSTENS" Classes="overline" loc:AppLocalization.Translate="True" />
+            <ComboBox ItemsSource="{Binding WidthOptions}" SelectedItem="{Binding SelectedWidth}"
+                      HorizontalAlignment="Stretch" MinHeight="38" />
+          </StackPanel>
+        </Grid>
+        <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="9" Padding="12">
+          <!-- A grid, not a horizontal stack: the sentence wraps instead of
+               running out of the window. -->
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+            <Path Data="{StaticResource IconLock}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7"
+                  Stretch="Uniform" Width="15" Height="15" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="Ende-zu-Ende-verschlüsselt: Nur die Teilnehmer dieses Gesprächs sehen die Bilder, auch der Server nicht."
+                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+          </Grid>
+        </Border>
+        <TextBlock Text="{Binding ErrorMessage, Converter={StaticResource Localize}}" IsVisible="{Binding HasError}" FontSize="{DynamicResource FontSizeCaption}"
+                   Foreground="{DynamicResource DangerTextBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+            Background="{DynamicResource SurfaceBrush}" Padding="20,12">
+      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="FFmpeg muss installiert sein." FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                   VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        <Button Grid.Column="1" Classes="secondary" Content="Abbrechen" Command="{Binding CancelCommand}" loc:AppLocalization.Translate="True" />
+        <Button Grid.Column="2" Classes="primary" Content="Freigabe starten" Command="{Binding StartCommand}" loc:AppLocalization.Translate="True" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

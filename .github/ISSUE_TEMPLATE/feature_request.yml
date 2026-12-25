@@ -1,0 +1,38 @@
+name: Idee oder Wunsch
+description: Eine neue Funktion oder Verbesserung vorschlagen.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Bitte vorher kurz in [docs/OPEN-ITEMS.md](https://github.com/rWin-exe/inferno-messenger/blob/main/docs/OPEN-ITEMS.md) nachsehen – manches ist schon geplant oder bewusst ausgeschlossen.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+      description: Was fehlt dir oder stört dich heute?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Vorschlag
+      description: Wie könnte es aussehen? Gern auch mit Skizze oder Beispiel.
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Betrifft
+      multiple: true
+      options:
+        - Server
+        - Desktop-Client
+        - Android-App
+        - iOS-App
+        - Website oder Dokumentation
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativen
+      description: Gibt es Umwege oder andere Lösungen, die du schon versucht hast?

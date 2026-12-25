@@ -1,0 +1,105 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Inferno.Client.Localization"
+        xmlns:vm="using:Inferno.Client.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="560" d:DesignHeight="650"
+        x:Class="Inferno.Client.Views.PrivateRoomView"
+        x:DataType="vm:PrivateRoomViewModel"
+        x:CompileBindings="True">
+  <UserControl.Styles>
+    <Style Selector="Button.smallAction">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="9,5" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="86,*,74">
+    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+      <Grid Margin="26,0,20,0" ColumnDefinitions="Auto,*">
+        <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource PrivateSoftBrush}"
+                VerticalAlignment="Center">
+          <Path Data="{StaticResource IconLock}" Stroke="{DynamicResource PrivateBrush}" StrokeThickness="1.7"
+                Stretch="Uniform" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
+          <TextBlock Text="Privater Raum" FontSize="{DynamicResource FontSizeSubtitle}" FontWeight="SemiBold" loc:AppLocalization.Translate="True" />
+          <TextBlock Text="Nur Mitglieder mit dem Raumcode sehen diesen Raum." FontSize="{DynamicResource FontSizeCaption}"
+                     Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Margin="26,18" Spacing="16">
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="12" Padding="16">
+          <StackPanel Spacing="12">
+            <TextBlock Text="NEUEN RAUM ERSTELLEN" Classes="overline" loc:AppLocalization.Translate="True" />
+            <StackPanel Spacing="5">
+              <TextBlock Text="Name" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+              <TextBox Text="{Binding RoomName}" PlaceholderText="z. B. Raid Night" MaxLength="{Binding RoomNameMaxLength}" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+            <StackPanel Spacing="5">
+              <TextBlock Text="Thema" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+              <TextBox Text="{Binding RoomTopic}" PlaceholderText="Optional" MaxLength="{Binding RoomTopicMaxLength}" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+            <Button Classes="primary" Content="Privaten Raum erstellen" Command="{Binding CreateCommand}"
+                    HorizontalAlignment="Left" loc:AppLocalization.Translate="True" />
+            <Border IsVisible="{Binding HasCreatedCode}" Background="{DynamicResource WarningSoftBrush}"
+                    BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12">
+              <StackPanel Spacing="7">
+                <TextBlock Text="Raumcode · jetzt teilen" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                           Foreground="{DynamicResource WarningTextBrush}" loc:AppLocalization.Translate="True" />
+                <SelectableTextBlock Text="{Binding CreatedCode}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCodeLarge}"
+                                     FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AccentTextBrush}" />
+                <TextBlock Text="Nur jetzt sichtbar: Inferno speichert den Code nirgends." FontSize="{DynamicResource FontSizeCaption}"
+                           TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}" loc:AppLocalization.Translate="True" />
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Button Classes="smallAction" Content="Code kopieren" Command="{Binding CopyCodeCommand}" loc:AppLocalization.Translate="True" />
+                  <Button Classes="smallAction" Content="Raum öffnen" Command="{Binding OpenCreatedRoomCommand}" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="12" Padding="16">
+          <StackPanel Spacing="12">
+            <TextBlock Text="RAUMCODE EINGEBEN" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Tritt einem privaten Raum bei. Der Raum erscheint danach in deiner Raumliste."
+                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+            <TextBox Text="{Binding JoinCodeInput}" PlaceholderText="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" FontFamily="{StaticResource CodeFont}"
+                     HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+            <Button Classes="secondary" Content="Raum beitreten" Command="{Binding JoinCommand}"
+                    HorizontalAlignment="Left" loc:AppLocalization.Translate="True" />
+          </StackPanel>
+        </Border>
+
+        <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoftBrush}"
+                BorderBrush="{DynamicResource DangerBorderBrush}" BorderThickness="1" CornerRadius="9" Padding="11">
+          <TextBlock Text="{Binding ErrorMessage, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeFootnote}" Foreground="{DynamicResource DangerTextBrush}"
+                     TextWrapping="Wrap" />
+        </Border>
+        <TextBlock Text="{Binding StatusMessage, Converter={StaticResource Localize}}" IsVisible="{Binding HasStatus}" FontSize="{DynamicResource FontSizeCaption}"
+                   Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Background="{DynamicResource SurfaceBrush}">
+      <Grid Margin="24,0" ColumnDefinitions="*,Auto">
+        <TextBlock Text="Ein Raumcode ist wie ein Schlüssel. Teile ihn nur mit deiner Crew." FontSize="{DynamicResource FontSizeCaption}"
+                   Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        <Button Grid.Column="1" Classes="secondary" Content="Schließen" Command="{Binding CloseCommand}"
+                Width="110" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

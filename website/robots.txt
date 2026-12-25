@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Inferno – The Messenger

@@ -1,0 +1,53 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             x:Class="Inferno.Client.Views.RecoveryKeyView"
+             x:DataType="vm:RecoveryKeyViewModel"
+             x:CompileBindings="True">
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="18">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+        <Border Width="40" Height="40" CornerRadius="{StaticResource RadiusControl}" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Top">
+          <Path Data="{StaticResource IconKey}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.8"
+                StrokeLineCap="Round" StrokeJoin="Round" Stretch="Uniform" Width="18" Height="18"
+                HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="6">
+          <TextBlock Text="Dein Wiederherstellungsschlüssel" Classes="title wrap"
+                     loc:AppLocalization.Translate="True" />
+          <TextBlock Text="{Binding ReasonText}" IsVisible="{Binding HasReason}" Classes="warning strong wrap" />
+          <TextBlock Text="Mit diesem Schlüssel holst du dein Konto samt Verlauf auf ein neues Gerät, wenn keines deiner Geräte mehr da ist. Bewahre ihn getrennt von deinen Geräten auf, ausgedruckt oder in einem Passwort-Manager. Wer ihn und dein Passwort hat, kann dein Konto übernehmen."
+                     Classes="secondary wrap" LineHeight="21"
+                     loc:AppLocalization.Translate="True" />
+        </StackPanel>
+      </Grid>
+
+      <Border Classes="inset" Padding="16,16">
+        <SelectableTextBlock Text="{Binding RecoveryKeyLines}" Classes="codeLarge"
+                             LineHeight="34" TextAlignment="Center" HorizontalAlignment="Center"
+                             TextWrapping="Wrap" AutomationProperties.Name="Wiederherstellungsschlüssel"
+                             loc:AppLocalization.Translate="True" />
+      </Border>
+
+      <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+        <Button Classes="secondary" Content="Kopieren" Command="{Binding CopyCommand}" MinWidth="110"
+                loc:AppLocalization.Translate="True" />
+        <Button Grid.Column="1" Classes="secondary" Content="Als Datei speichern …" Command="{Binding SaveCommand}"
+                loc:AppLocalization.Translate="True" />
+        <TextBlock Grid.Column="2" Text="{Binding Status}" Classes="footnote secondary wrap"
+                   VerticalAlignment="Center" Margin="4,0,0,0" />
+      </Grid>
+
+      <CheckBox Content="Ich habe den Schlüssel sicher aufbewahrt" IsChecked="{Binding IsKept}"
+                loc:AppLocalization.Translate="True" />
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+        <Button Classes="ghost" Content="Später" MinWidth="96" Command="{Binding LaterCommand}"
+                loc:AppLocalization.Translate="True" />
+        <Button Classes="primary" Content="Fertig" MinWidth="120" Command="{Binding DoneCommand}" IsDefault="True"
+                loc:AppLocalization.Translate="True" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

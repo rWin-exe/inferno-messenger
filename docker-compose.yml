@@ -1,0 +1,24 @@
+services:
+  inferno:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: inferno
+    restart: unless-stopped
+    ports:
+      - "5443:5443/tcp"
+      - "5444:5444/udp"
+    volumes:
+      - inferno-data:/data
+    environment:
+      # Set this to the DNS name or LAN IP your players use *before first start*,
+      # so the auto-generated TLS certificate contains it as a SAN.
+      # Inferno__PublicHost: "inferno.example.com"
+      Inferno__Name: "Inferno"
+      # Optional: keep a passphrase-protected copy of the attachment keys
+      # beside the attachments and restore lost keys from it (docs/DEPLOYMENT.md).
+      # Inferno__Attachments__KeyBackupPassphrase: "a-long-passphrase-kept-elsewhere"
+    stop_grace_period: 15s
+
+volumes:
+  inferno-data:

@@ -1,0 +1,338 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             x:Class="Inferno.Client.Mobile.Views.LoginView"
+             x:DataType="vm:LoginViewModel"
+             Background="{DynamicResource CanvasBrush}">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeFootnote}" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+      <Setter Property="Margin" Value="2,0,0,6" />
+    </Style>
+    <Style Selector="TextBlock.fieldHint">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeFootnote}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="2,6,0,0" />
+    </Style>
+    <Style Selector="TextBox">
+      <Setter Property="MinHeight" Value="48" />
+    </Style>
+    <Style Selector="Button.primary, Button.secondary">
+      <Setter Property="MinHeight" Value="50" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Border.featureIcon">
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.featureIcon Path">
+      <Setter Property="StrokeThickness" Value="1.8" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <!-- Welcome: what Inferno is, and the two ways in. -->
+    <Grid Classes="enter" IsVisible="{Binding IsWelcomeStep}" RowDefinitions="*,Auto" Margin="24,16,24,24">
+      <Border Grid.RowSpan="2" IsHitTestVisible="False" Opacity="0.18" Margin="-24,-16,-24,-24">
+        <Border.Background>
+          <RadialGradientBrush Center="50%,18%" GradientOrigin="50%,18%" RadiusX="75%" RadiusY="45%">
+            <GradientStop Color="{DynamicResource AccentColor}" Offset="0" />
+            <GradientStop Color="Transparent" Offset="1" />
+          </RadialGradientBrush>
+        </Border.Background>
+      </Border>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel VerticalAlignment="Center" Spacing="26" Margin="0,24,0,16">
+          <StackPanel Spacing="14" HorizontalAlignment="Center">
+            <Border Width="88" Height="88" CornerRadius="26" Classes="logoTile" HorizontalAlignment="Center">
+              <Image Source="avares://Inferno.Client/Assets/inferno-96.png" Width="66" Height="66"
+                     RenderOptions.BitmapInterpolationMode="HighQuality" />
+            </Border>
+            <TextBlock Text="INFERNO" Classes="title" LetterSpacing="4" HorizontalAlignment="Center"
+                       loc:AppLocalization.Translate="True" />
+          </StackPanel>
+          <TextBlock Text="Dein Server.&#10;Deine Crew.&#10;Keiner hört mit." Classes="display" TextAlignment="Center"
+                     HorizontalAlignment="Center" LineHeight="42" TextWrapping="Wrap"
+                     loc:AppLocalization.Translate="True" />
+          <StackPanel Spacing="16">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+              <Border Classes="featureIcon" Background="{DynamicResource VoiceSoftBrush}">
+                <Path Data="{StaticResource IconZap}" Stroke="{DynamicResource VoiceBrush}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Voice ohne Umwege" Classes="strong" loc:AppLocalization.Translate="True" />
+                <TextBlock Text="Direkt über euren Server, ohne spürbare Verzögerung."
+                           Classes="footnote secondary wrap" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+              <Border Classes="featureIcon" Background="{DynamicResource SuccessSoftBrush}">
+                <Path Data="{StaticResource IconShieldCheck}" Stroke="{DynamicResource SuccessBrush}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Privat bleibt privat" Classes="strong" loc:AppLocalization.Translate="True" />
+                <TextBlock Text="Voice, Flüstern und private Räume sind Ende-zu-Ende-verschlüsselt."
+                           Classes="footnote secondary wrap" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+              <Border Classes="featureIcon" Background="{DynamicResource AccentSoftBrush}">
+                <Path Data="{StaticResource IconServer}" Stroke="{DynamicResource AccentTextBrush}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                <TextBlock Text="Euer eigener Server" Classes="strong" loc:AppLocalization.Translate="True" />
+                <TextBlock Text="Keine Cloud, kein Tracking, keine Werbung."
+                           Classes="footnote secondary wrap" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+      <StackPanel Grid.Row="1" Spacing="10">
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" MinHeight="2" Background="Transparent" />
+        <Button Classes="primary" Command="{Binding ScanInviteCommand}" IsVisible="{Binding CanScanInvite}"
+                AutomationProperties.Name="Einladung scannen" loc:AppLocalization.Translate="True">
+          <StackPanel Orientation="Horizontal" Spacing="9" HorizontalAlignment="Center">
+            <Path Data="{StaticResource IconScan}" Stroke="{DynamicResource OnAccentBrush}" StrokeThickness="2"
+                  Stretch="Uniform" Width="17" Height="17" VerticalAlignment="Center" />
+            <TextBlock Text="Einladung scannen" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+          </StackPanel>
+        </Button>
+        <Button Classes.primary="{Binding !CanScanInvite}" Classes.secondary="{Binding CanScanInvite}"
+                Click="OnPasteInviteClicked" AutomationProperties.Name="Einladung einfügen" loc:AppLocalization.Translate="True">
+          <StackPanel Orientation="Horizontal" Spacing="9" HorizontalAlignment="Center">
+            <Path Data="{StaticResource IconClipboard}" Stroke="{Binding $parent[Button].Foreground}" StrokeThickness="2"
+                  Stretch="Uniform" Width="16" Height="16" VerticalAlignment="Center" />
+            <TextBlock Text="Einladung einfügen" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+          </StackPanel>
+        </Button>
+        <Button Classes="ghost" Content="Ich habe schon ein Konto" Command="{Binding ShowSignInCommand}"
+                HorizontalAlignment="Stretch" MinHeight="46" loc:AppLocalization.Translate="True" />
+      </StackPanel>
+    </Grid>
+
+    <!-- Server, then account. -->
+    <Grid IsVisible="{Binding !IsWelcomeStep}" RowDefinitions="Auto,*">
+      <Grid Margin="8,8,16,0" Height="48" ColumnDefinitions="Auto,*">
+        <Button Classes="icon" Width="44" Height="44" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}"
+                AutomationProperties.Name="Zurück" loc:AppLocalization.Translate="True">
+          <Path Data="{StaticResource IconChevronLeft}" Width="20" Height="20" />
+        </Button>
+      </Grid>
+
+      <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="24,4,24,28" Spacing="20">
+
+          <!-- Step 1: where the crew meets. -->
+          <StackPanel Spacing="20" Classes="enter" IsVisible="{Binding IsServerStep}">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Wo trefft ihr euch?" Classes="titleLarge" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+              <TextBlock Text="Füg die Einladung ein, die du bekommen hast, oder gib die Adresse eures Servers ein."
+                         Classes="secondary wrap" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+            <StackPanel>
+              <TextBlock Text="Einladung oder Serveradresse" Classes="fieldLabel" loc:AppLocalization.Translate="True" />
+              <TextBox x:Name="ServerBox" Text="{Binding ServerUrl}" PlaceholderText="inferno:… oder https://server:5443"
+                       TextInputOptions.ContentType="Url" TextInputOptions.ReturnKeyType="Go"
+                       AutomationProperties.Name="Einladung oder Serveradresse" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Step 2: sign in or join. -->
+          <StackPanel Spacing="20" Classes="enter" IsVisible="{Binding IsAccountStep}">
+            <Border Classes="card" Padding="14,12">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                         Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding ServerReachable}" />
+                <Ellipse Width="8" Height="8" VerticalAlignment="Center"
+                         Fill="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding !ServerReachable}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding ServerTitle}" Classes="strong trim" />
+                  <TextBlock Text="{Binding ServerMeta}" Classes="footnote secondary trim"
+                             IsVisible="{Binding ServerMeta, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="link" Content="Ändern" Command="{Binding ShowServerStepCommand}"
+                        MinHeight="40" AutomationProperties.Name="Server ändern" loc:AppLocalization.Translate="True" />
+              </Grid>
+            </Border>
+
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding ModeTitle}" Classes="titleLarge" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding ModeSubtitle}" Classes="secondary wrap" />
+            </StackPanel>
+
+            <StackPanel Spacing="16">
+              <StackPanel IsVisible="{Binding IsRegisterMode}">
+                <TextBlock Text="Anzeigename" Classes="fieldLabel" loc:AppLocalization.Translate="True" />
+                <TextBox Text="{Binding DisplayName}" PlaceholderText="So sehen dich die anderen"
+                         AutomationProperties.Name="Anzeigename" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="Benutzername" Classes="fieldLabel" loc:AppLocalization.Translate="True" />
+                <TextBox Text="{Binding Username}" PlaceholderText="z. B. thorin"
+                         TextInputOptions.AutoCapitalization="False" TextInputOptions.ReturnKeyType="Next"
+                         AutomationProperties.Name="Benutzername" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="Passwort" Classes="fieldLabel" loc:AppLocalization.Translate="True" />
+                <TextBox Text="{Binding Password}" PasswordChar="●" PlaceholderText="Mindestens 10 Zeichen"
+                         TextInputOptions.ContentType="Password" TextInputOptions.ReturnKeyType="Go"
+                         AutomationProperties.Name="Passwort" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding RequiresTwoFactor}">
+                <TextBlock Text="Code aus deiner Authenticator-App" Classes="fieldLabel" loc:AppLocalization.Translate="True" />
+                <TextBox Text="{Binding TotpCode}" PlaceholderText="6-stelliger Code oder Notfall-Code"
+                         TextInputOptions.ReturnKeyType="Go"
+                         AutomationProperties.Name="Zwei-Faktor-Code" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding IsRegisterMode}">
+                <!-- An invitation brought the code along; the subtitle says so. -->
+                <StackPanel>
+                  <StackPanel.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="!IsSetupRequired" />
+                      <Binding Path="!HasAppliedInvite" />
+                    </MultiBinding>
+                  </StackPanel.IsVisible>
+                  <TextBlock Text="Einladungscode" Classes="fieldLabel" loc:AppLocalization.Translate="True" />
+                  <TextBox Text="{Binding InviteCode}" PlaceholderText="XXXX-XXXX-XXXX" Classes="code"
+                           AutomationProperties.Name="Einladungscode" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsSetupRequired}">
+                  <TextBlock Text="Setup-Code" Classes="fieldLabel" loc:AppLocalization.Translate="True" />
+                  <TextBox Text="{Binding InviteCode}" PlaceholderText="XXXX-XXXX-XXXX-XXXX" Classes="code"
+                           AutomationProperties.Name="Setup-Code" loc:AppLocalization.Translate="True" />
+                  <TextBlock Text="Neuer Server: Der Setup-Code steht beim Start im Serverlog. Wer ihn eingibt, wird Admin."
+                             Classes="fieldHint" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+              </StackPanel>
+              <CheckBox IsChecked="{Binding RememberMe}" Content="Angemeldet bleiben" MinHeight="40"
+                        loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </StackPanel>
+
+          <!-- A server key nobody has confirmed (an invitation answers it). -->
+          <Border IsVisible="{Binding HasPendingTrust}" Classes="banner warning" Padding="14,12">
+            <StackPanel Spacing="10">
+              <TextBlock Text="{Binding PendingTrustText}" Classes="footnote wrap" />
+              <StackPanel Spacing="2" IsVisible="{Binding PendingTrustIsChange}">
+                <TextBlock Text="Bisher" Classes="caption strong" loc:AppLocalization.Translate="True" />
+                <SelectableTextBlock Text="{Binding PendingTrustPreviousFingerprint}" Classes="code"
+                                     TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+              </StackPanel>
+              <StackPanel Spacing="2">
+                <TextBlock Text="Schlüssel des Servers" Classes="caption strong" IsVisible="{Binding !PendingTrustIsChange}"
+                           loc:AppLocalization.Translate="True" />
+                <TextBlock Text="Jetzt" Classes="caption strong" IsVisible="{Binding PendingTrustIsChange}"
+                           loc:AppLocalization.Translate="True" />
+                <SelectableTextBlock Text="{Binding PendingTrustFingerprint}" Classes="code strong" TextWrapping="Wrap"
+                                     Foreground="{DynamicResource WarningTextBrush}" />
+              </StackPanel>
+              <Button Classes="primary" Command="{Binding ConfirmTrustCommand}" Content="Vertrauen"
+                      IsVisible="{Binding !PendingTrustIsChange}" loc:AppLocalization.Translate="True" />
+              <Button Classes="secondary" Command="{Binding ConfirmTrustCommand}" Content="Neuem Schlüssel vertrauen"
+                      IsVisible="{Binding PendingTrustIsChange}" loc:AppLocalization.Translate="True" />
+              <Button Classes="ghost" Command="{Binding RejectTrustCommand}" Content="Abbrechen"
+                      HorizontalAlignment="Stretch" MinHeight="44" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </Border>
+
+          <Border IsVisible="{Binding HasError}" Classes="banner danger" Padding="14,12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <Path Data="{StaticResource IconAlertTriangle}" Stroke="{DynamicResource DangerBrush}"
+                    StrokeThickness="1.7" Stretch="Uniform" Width="17" Height="17" VerticalAlignment="Top" Margin="0,1,0,0" />
+              <TextBlock Grid.Column="1" Text="{Binding ErrorMessage, Converter={StaticResource Localize}}" Classes="footnote wrap" />
+            </Grid>
+          </Border>
+
+          <StackPanel Spacing="10">
+            <!-- While a server key is asked about, its buttons are the only way on. -->
+            <Button Classes="primary" Command="{Binding ProbeServerCommand}"
+                    IsEnabled="{Binding ServerUrl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    Content="Weiter" loc:AppLocalization.Translate="True">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsServerStep" />
+                  <Binding Path="!HasPendingTrust" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <Button Classes="secondary" Command="{Binding ScanInviteCommand}" Content="Einladung scannen"
+                    loc:AppLocalization.Translate="True">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsServerStep" />
+                  <Binding Path="CanScanInvite" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <Button Classes="primary" Command="{Binding ConnectCommand}"
+                    IsEnabled="{Binding CanSubmit}" Content="{Binding SubmitText}">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsAccountStep" />
+                  <Binding Path="!HasPendingTrust" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Height="2" MinHeight="2" Background="Transparent" />
+            <Button Classes="secondary" Command="{Binding LoginWithPasskeyCommand}" Content="Mit Passkey anmelden"
+                    loc:AppLocalization.Translate="True">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsAccountStep" />
+                  <Binding Path="CanPasskeyLogin" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <Button Classes="ghost" Command="{Binding ToggleModeCommand}" HorizontalAlignment="Stretch" MinHeight="46"
+                    Content="Noch kein Konto? Konto erstellen" loc:AppLocalization.Translate="True">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsAccountStep" />
+                  <Binding Path="IsLoginMode" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+            <Button Classes="ghost" Command="{Binding ToggleModeCommand}" HorizontalAlignment="Stretch" MinHeight="46"
+                    Content="Schon ein Konto? Anmelden" loc:AppLocalization.Translate="True">
+              <Button.IsVisible>
+                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                  <Binding Path="IsAccountStep" />
+                  <Binding Path="IsRegisterMode" />
+                  <Binding Path="!IsSetupRequired" />
+                </MultiBinding>
+              </Button.IsVisible>
+            </Button>
+          </StackPanel>
+
+          <StackPanel Spacing="10" IsVisible="{Binding IsPasskeyCodeRequired}">
+            <TextBlock Text="Code aus dem Browser" Classes="fieldLabel" loc:AppLocalization.Translate="True" />
+            <TextBox Text="{Binding PasskeyCode}" PlaceholderText="123 456" MaxLength="9" Classes="code"
+                     AutomationProperties.Name="Code aus dem Browser" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Der Browser zeigt nach der Passkey-Bestätigung einen sechsstelligen Code. Gib ihn nur ein, wenn du die Anmeldung selbst gestartet hast."
+                       Classes="fieldHint" loc:AppLocalization.Translate="True" />
+            <Button Classes="primary" Command="{Binding ConfirmPasskeyCodeCommand}" IsEnabled="{Binding CanConfirmPasskeyCode}"
+                    Content="Anmeldung bestätigen" loc:AppLocalization.Translate="True" />
+            <Button Classes="ghost" Command="{Binding CancelPasskeyCodeCommand}" HorizontalAlignment="Stretch" MinHeight="46"
+                    Content="Abbrechen" loc:AppLocalization.Translate="True" />
+          </StackPanel>
+
+          <TextBlock Text="{Binding StatusMessage, Converter={StaticResource Localize}}" Classes="footnote tertiary wrap"
+                     IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Panel>
+</UserControl>

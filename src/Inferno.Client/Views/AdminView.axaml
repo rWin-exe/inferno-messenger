@@ -1,0 +1,502 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Inferno.Client.Localization"
+        xmlns:vm="using:Inferno.Client.ViewModels"
+        xmlns:models="using:Inferno.Client.Models"
+        xmlns:controls="using:Inferno.Client.Controls"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="940" d:DesignHeight="720"
+        x:Class="Inferno.Client.Views.AdminView"
+        x:DataType="vm:AdminViewModel"
+        x:CompileBindings="True">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="1.2" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="Border.settingCard">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Border.listRow">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="14,11" />
+      <Setter Property="Margin" Value="0,0,0,7" />
+    </Style>
+    <Style Selector="TextBlock.fieldHint">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Button.smallAction">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+    <Style Selector="Button.smallAction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.smallPrimary">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="8,4" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.pill">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="7,2" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid ColumnDefinitions="236,*">
+    <!-- The areas on the left, the chosen one on the right. -->
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+            BorderThickness="0,0,1,0">
+      <DockPanel Margin="12,20,12,16">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,0,0,18">
+          <Border Width="34" Height="34" CornerRadius="{StaticResource RadiusControl}" Background="{DynamicResource AccentSoftBrush}">
+            <Path Data="{StaticResource IconCrown}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.8"
+                  Stretch="Uniform" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <TextBlock Text="{Binding Title}" Classes="subtitle" VerticalAlignment="Center" />
+        </StackPanel>
+        <!-- The server at a glance, below the areas. -->
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="8,12,4,0">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Online" Classes="footnote secondary" loc:AppLocalization.Translate="True" />
+              <TextBlock Grid.Column="1" Text="{Binding OnlineUsers}" Classes="footnote strong" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Räume" Classes="footnote secondary" loc:AppLocalization.Translate="True" />
+              <TextBlock Grid.Column="1" Text="{Binding RoomCount}" Classes="footnote strong" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Text="Im Voice" Classes="footnote secondary" loc:AppLocalization.Translate="True" />
+              <TextBlock Grid.Column="1" Text="{Binding VoiceSessions}" Classes="footnote strong" />
+            </Grid>
+            <TextBlock Text="{Binding UptimeText}" Classes="caption tertiary wrap" Margin="0,6,0,0" />
+            <!-- The tip sits on the border: Translate replaces a TextBlock's
+                 text, which would cut the binding below. -->
+            <Border IsVisible="{Binding HasVoiceRelayStats}" Background="Transparent"
+                    ToolTip.Tip="Seit dem Start des Servers. Verworfen: Pakete, die das Relay nicht angenommen hat (ungültig, wiederholt, über dem Limit oder von einer nicht bestätigten Adresse)."
+                    loc:AppLocalization.Translate="True">
+              <TextBlock Text="{Binding VoiceRelayText}" Classes="caption tertiary wrap" />
+            </Border>
+          </StackPanel>
+        <ListBox x:Name="SectionList" Classes="sideNav" SelectedIndex="{Binding #Tabs.SelectedIndex, Mode=TwoWay}"
+                 AutomationProperties.Name="Bereiche der Serververwaltung" loc:AppLocalization.Translate="True">
+          <ListBoxItem>
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <Path Data="{StaticResource IconUsers}" />
+              <TextBlock Text="Mitglieder" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem IsVisible="{Binding IsAdmin}">
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <Path Data="{StaticResource IconHash}" />
+              <TextBlock Text="Räume" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem IsVisible="{Binding IsAdmin}">
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <Path Data="{StaticResource IconUserPlus}" />
+              <TextBlock Text="Einladungen" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem IsVisible="{Binding IsAdmin}">
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <Path Data="{StaticResource IconServer}" />
+              <TextBlock Text="Wartung" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </ListBoxItem>
+          <ListBoxItem IsVisible="{Binding IsAdmin}">
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <Path Data="{StaticResource IconShield}" />
+              <TextBlock Text="Protokoll" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </ListBoxItem>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*,Auto">
+      <Grid Margin="28,18,14,0" ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding #Tabs.((TabItem)SelectedItem).Header}" Classes="title" VerticalAlignment="Center" />
+        <Button Grid.Column="1" Classes="icon" Command="{Binding CloseCommand}" ToolTip.Tip="Schließen (Esc)"
+                AutomationProperties.Name="Schließen" loc:AppLocalization.Translate="True">
+          <Path Data="{StaticResource IconX}" Width="16" Height="16" />
+        </Button>
+      </Grid>
+
+      <!-- What goes wrong on the server, above everything else: one line
+           while all works, else each failing job with its reason. -->
+      <Border Grid.Row="1" Classes="settingCard" Margin="28,12,28,4" Padding="14,10"
+              IsVisible="{Binding ServerHealth.IsKnown}">
+        <StackPanel Spacing="6">
+          <TextBlock Text="SERVERZUSTAND" Classes="section" Margin="0" loc:AppLocalization.Translate="True" />
+          <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding !ServerHealth.HasProblems}">
+            <Path Data="{StaticResource IconShieldCheck}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7"
+                  Stretch="Uniform" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,9,0" />
+            <TextBlock Grid.Column="1" Text="{Binding ServerHealth.Summary}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding ServerHealth.Problems}" IsVisible="{Binding ServerHealth.HasProblems}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="Auto,*" Margin="0,0,0,4">
+                  <Path Data="{StaticResource IconAlertTriangle}" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.7"
+                        Stretch="Uniform" Width="15" Height="15" VerticalAlignment="Top" Margin="0,1,9,0" />
+                  <TextBlock Grid.Column="1" Text="{Binding}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                             Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding ServerHealth.LastBackupText}" IsVisible="{Binding ServerHealth.HasProblems}"
+                     FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ServerHealth.FactsText}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                     TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+
+      <TabControl x:Name="Tabs" Grid.Row="2" Classes="pages" Margin="18,4,18,0" Background="Transparent">
+        <TabItem Header="Mitglieder" loc:AppLocalization.Translate="True">
+          <ScrollViewer Margin="10,14,10,12">
+            <StackPanel Spacing="8">
+              <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1" CornerRadius="10" Padding="12,9">
+                <Grid ColumnDefinitions="Auto,*">
+                  <Path Data="{StaticResource IconShieldCheck}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7"
+                        Stretch="Uniform" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,9,0" />
+                  <TextBlock Grid.Column="1" Text="Rollen, Mute, Kick und Sperren werden serverseitig geprüft. Änderungen greifen sofort und werden im Moderationsprotokoll gespeichert."
+                             FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+                </Grid>
+              </Border>
+
+              <ItemsControl ItemsSource="{Binding Users}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:AdminUserItemViewModel">
+                    <Border Classes="listRow">
+                      <Grid RowDefinitions="Auto,Auto" RowSpacing="8">
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <controls:Avatar Width="34" Height="34" Size="34" DisplayName="{Binding DisplayName}"
+                                           Accent="{Binding Accent}" ShowStatus="{Binding IsOnline}" />
+                          <StackPanel Grid.Column="1" Margin="11,0,8,0" VerticalAlignment="Center" Spacing="1">
+                            <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                                         VerticalAlignment="Center" />
+                              <Border Background="{DynamicResource RaisedBrush}" CornerRadius="6" Padding="6,1"
+                                      IsVisible="{Binding IsSelf}" VerticalAlignment="Center">
+                                <TextBlock Text="DU" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold" Foreground="{DynamicResource TextTertiaryBrush}"
+                                           VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                              </Border>
+                              <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="6,1"
+                                      VerticalAlignment="Center">
+                                <TextBlock Text="{Binding RoleLabel}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                              </Border>
+                              <Border Background="{DynamicResource DangerSoftBrush}" CornerRadius="6" Padding="6,1"
+                                      IsVisible="{Binding IsBanned}" VerticalAlignment="Center">
+                                <TextBlock Text="GESPERRT" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}"
+                                           VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                              </Border>
+                              <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="6,1"
+                                      IsVisible="{Binding IsMuted}" VerticalAlignment="Center">
+                                <TextBlock Text="STUMM" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold" Foreground="{DynamicResource AccentTextBrush}"
+                                           VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                              </Border>
+                            </StackPanel>
+                            <TextBlock Text="{Binding Username, StringFormat='@{0}'}" FontSize="{DynamicResource FontSizeCaption}"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" />
+                            <TextBlock Text="{Binding MemberSince}" FontSize="{DynamicResource FontSizeCaption}"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Spacing="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock Text="{Binding ModerationState}" FontSize="{DynamicResource FontSizeCaption}"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" />
+                            <TextBlock Text="{Binding LastSeenLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                                       Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Right" />
+                          </StackPanel>
+                        </Grid>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
+                          <ComboBox ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}"
+                                    IsVisible="{Binding CanManageRole}" Width="132" MinHeight="30" FontSize="{DynamicResource FontSizeCaption}" />
+                          <Button Grid.Column="1" Classes="smallPrimary" Content="Rolle speichern"
+                                  Command="{Binding ApplyRoleCommand}" IsVisible="{Binding CanManageRole}" loc:AppLocalization.Translate="True" />
+                          <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="5">
+                            <Button Classes="smallAction" Content="{Binding MuteActionLabel}"
+                                    Command="{Binding MuteCommand}" IsVisible="{Binding CanMuteOrKick}" />
+                            <Button Classes="smallAction" Content="Kicken"
+                                    Command="{Binding KickCommand}" IsVisible="{Binding CanMuteOrKick}" loc:AppLocalization.Translate="True" />
+                            <Button Classes="smallAction" Content="Passwort"
+                                    ToolTip.Tip="Passwort zurücksetzen"
+                                    Command="{Binding ResetPasswordCommand}" IsVisible="{Binding CanResetPassword}" loc:AppLocalization.Translate="True" />
+                            <Button Classes="smallAction" Content="{Binding BanActionLabel}"
+                                    Command="{Binding BanCommand}" IsVisible="{Binding CanBan}" />
+                          </StackPanel>
+                        </Grid>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+        <TabItem Header="Räume" IsVisible="{Binding IsAdmin}" loc:AppLocalization.Translate="True">
+          <Grid Margin="10,14,10,12" RowDefinitions="Auto,*">
+            <Border Classes="settingCard" Margin="0,0,0,14">
+              <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="10">
+                <StackPanel Spacing="5">
+                  <TextBlock Text="NEUER RAUM" Classes="section" loc:AppLocalization.Translate="True" />
+                  <TextBox Text="{Binding NewRoomName}" PlaceholderText="Name, z. B. Raid Night" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Spacing="5">
+                  <TextBlock Text="THEMA" Classes="section" loc:AppLocalization.Translate="True" />
+                  <TextBox Text="{Binding NewRoomTopic}" PlaceholderText="Worum geht es hier?" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="primary" Content="Raum erstellen" Command="{Binding CreateRoomCommand}"
+                        VerticalAlignment="Bottom" Height="42" loc:AppLocalization.Translate="True" />
+              </Grid>
+            </Border>
+            <ScrollViewer Grid.Row="1">
+              <ItemsControl ItemsSource="{Binding Rooms}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:AdminRoomItemViewModel">
+                    <Border Classes="listRow">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <Border Width="34" Height="34" CornerRadius="9" Background="{DynamicResource RaisedBrush}" VerticalAlignment="Center">
+                          <Path Data="{StaticResource IconHash}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.7"
+                                Stretch="Uniform" Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="11,0,8,0" VerticalAlignment="Center" Spacing="1">
+                          <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Topic}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}"
+                                     TextTrimming="CharacterEllipsis" MaxWidth="520" HorizontalAlignment="Left" />
+                          <TextBlock Text="{Binding Meta}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Background="{DynamicResource AccentSoftBrush}" CornerRadius="7" Padding="7,3" Margin="0,0,8,0"
+                                IsVisible="{Binding IsDefault}" VerticalAlignment="Center">
+                          <TextBlock Text="STANDARD" Classes="pill" Foreground="{DynamicResource AccentTextBrush}" loc:AppLocalization.Translate="True" />
+                        </Border>
+                        <Button Grid.Column="3" Classes="icon" Command="{Binding DeleteCommand}" ToolTip.Tip="Raum löschen"
+                                VerticalAlignment="Center" loc:AppLocalization.Translate="True" AutomationProperties.Name="Raum löschen">
+                          <Path Data="{StaticResource IconTrash2}" Width="15" Height="15" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Einladungen" IsVisible="{Binding IsAdmin}" loc:AppLocalization.Translate="True">
+          <Grid Margin="10,14,10,12" RowDefinitions="Auto,Auto,*">
+            <Border Classes="settingCard" Margin="0,0,0,12">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*" ColumnSpacing="12">
+                  <StackPanel Spacing="5">
+                    <TextBlock Text="GÜLTIG FÜR" Classes="section" loc:AppLocalization.Translate="True" />
+                    <ComboBox ItemsSource="{Binding InviteDayOptions}" SelectedItem="{Binding InviteDays}" Width="120" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Spacing="5">
+                    <TextBlock Text="NUTZUNGEN" Classes="section" loc:AppLocalization.Translate="True" />
+                    <ComboBox ItemsSource="{Binding InviteUseOptions}" SelectedItem="{Binding InviteUses}" Width="120" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="primary" Content="Einladung erstellen" Command="{Binding CreateInviteCommand}"
+                          VerticalAlignment="Bottom" Height="42" loc:AppLocalization.Translate="True" />
+                  <TextBlock Grid.Column="3" Text="Tage · maximal erlaubte Registrierungen pro Einladung" Classes="fieldHint"
+                             VerticalAlignment="Bottom" Margin="4,0,0,11" loc:AppLocalization.Translate="True" />
+                </Grid>
+                <Border IsVisible="{Binding HasNewInvite}" Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1"
+                        CornerRadius="9" Padding="12,9">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                    <!-- The invitation as a QR code: a phone scans it at sign-in. -->
+                    <controls:QrCodeView Text="{Binding NewInviteLink}" IsVisible="{Binding HasNewInviteLink}"
+                                         Width="168" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                      <TextBlock Text="Neue Einladung" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+                      <SelectableTextBlock Text="{Binding NewInviteCode}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCode}"
+                                           FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                      <TextBlock IsVisible="{Binding HasNewInviteLink}" Classes="fieldHint" TextWrapping="Wrap"
+                                 Text="Schick die kopierte Einladung oder lass den QR-Code scannen. Sie enthält Server, Schlüssel und Code: Die App fragt dann nicht nach dem Zertifikat."
+                                 loc:AppLocalization.Translate="True" />
+                      <Button Classes="secondary" Command="{Binding CopyNewInviteCommand}" HorizontalAlignment="Left"
+                              Content="Einladung kopieren" Height="32" Padding="12,4" VerticalContentAlignment="Center"
+                              loc:AppLocalization.Translate="True" />
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </Border>
+            <ScrollViewer Grid.Row="2">
+              <ItemsControl ItemsSource="{Binding Invites}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:InviteItemViewModel">
+                    <Border Classes="listRow">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                        <Path Data="{StaticResource IconKey}" Stroke="{DynamicResource PrivateBrush}" StrokeThickness="1.7"
+                              Stretch="Uniform" Width="16" Height="16" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Margin="12,0,8,0" VerticalAlignment="Center" Spacing="1">
+                          <TextBlock Text="{Binding Uses}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium" />
+                          <TextBlock Text="{Binding CreatedByLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                                     Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <TextBlock Text="{Binding ExpiresLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                                     Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                        <Border Grid.Column="2" Background="{DynamicResource SuccessSoftBrush}" CornerRadius="7" Padding="8,3"
+                                IsVisible="{Binding IsActive}" VerticalAlignment="Center" Margin="0,0,8,0">
+                          <TextBlock Text="{Binding Status, Converter={StaticResource Localize}}" Classes="pill" Foreground="{DynamicResource SuccessBrush}" />
+                        </Border>
+                        <Border Grid.Column="2" Background="{DynamicResource RaisedBrush}" CornerRadius="7" Padding="8,3"
+                                IsVisible="{Binding !IsActive}" VerticalAlignment="Center" Margin="0,0,8,0">
+                          <TextBlock Text="{Binding Status, Converter={StaticResource Localize}}" Classes="pill" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </Border>
+                        <Button Grid.Column="3" Classes="icon" Command="{Binding RevokeCommand}"
+                                IsEnabled="{Binding CanRevoke}" ToolTip.Tip="Widerrufen" loc:AppLocalization.Translate="True" AutomationProperties.Name="Widerrufen">
+                          <Path Data="{StaticResource IconBan}" Width="15" Height="15" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+
+        <TabItem Header="Wartung" IsVisible="{Binding IsAdmin}" loc:AppLocalization.Translate="True">
+          <ScrollViewer Margin="10,14,10,12">
+            <StackPanel Spacing="10">
+              <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1" CornerRadius="10" Padding="12,9">
+                <TextBlock Text="Wartungsfunktionen nur für Admins. Während einer Rotation sollten keine großen Uploads laufen."
+                           FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                           loc:AppLocalization.Translate="True" />
+              </Border>
+              <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1" CornerRadius="12" Padding="16">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="ANHANGSSCHLÜSSEL" Classes="section" loc:AppLocalization.Translate="True" />
+                  <TextBlock Text="Rotiert den AES-256-GCM-Schlüssel für Anhänge und verschlüsselt alle Dateien neu. Der alte Schlüssel bleibt als Wiederherstellungsschlüssel erhalten."
+                             FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                             loc:AppLocalization.Translate="True" />
+                  <Button Classes="smallPrimary" Content="Anhangsschlüssel rotieren"
+                          Command="{Binding RotateAttachmentKeyCommand}" IsEnabled="{Binding !IsBusy}"
+                          HorizontalAlignment="Left" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+              </Border>
+              <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1" CornerRadius="12" Padding="16">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="DATENBANK-BACKUPS" Classes="section" loc:AppLocalization.Translate="True" />
+                  <TextBlock Text="Der Server legt im laufenden Betrieb konsistente Kopien der Datenbank im Datenverzeichnis an. Sie enthalten keine Schlüssel und keine Anhänge; secrets/, keys/ und attachments/ gehören zusätzlich ins Backup."
+                             FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                             loc:AppLocalization.Translate="True" />
+                  <Button Classes="smallPrimary" Content="Jetzt sichern"
+                          Command="{Binding CreateBackupCommand}" IsEnabled="{Binding !IsBusy}"
+                          HorizontalAlignment="Left" loc:AppLocalization.Translate="True" />
+                  <ItemsControl ItemsSource="{Binding Backups}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="models:DatabaseBackupItemViewModel">
+                        <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                          <TextBlock Text="{Binding FileName}" FontSize="{DynamicResource FontSizeCaption}" />
+                          <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="{DynamicResource FontSizeCaption}"
+                                     Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <TextBlock Text="Noch keine Datenbank-Backups vorhanden." IsVisible="{Binding !HasBackups}"
+                             FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Protokoll" IsVisible="{Binding IsAdmin}" loc:AppLocalization.Translate="True">
+          <ScrollViewer Margin="10,14,10,12">
+            <StackPanel Spacing="8">
+              <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                      BorderThickness="1" CornerRadius="10" Padding="12,9">
+                <TextBlock Text="Moderationsaktionen der letzten Zeit. Das Protokoll wird lokal in SQLite gespeichert und enthält keine Nachrichteninhalte."
+                           FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+              </Border>
+              <ItemsControl ItemsSource="{Binding ModerationLog}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:ModerationLogItemViewModel">
+                    <Border Classes="listRow">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Border Width="30" Height="30" CornerRadius="9" Background="{DynamicResource RaisedBrush}"
+                                VerticalAlignment="Top" Margin="0,1,10,0">
+                          <Path Data="{StaticResource IconShield}" Stroke="{DynamicResource AccentTextBrush}"
+                                StrokeThickness="1.6" Stretch="Uniform" Width="14" Height="14"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="1">
+                          <TextBlock Text="{Binding ActionLabel}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Summary}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <TextBlock Text="{Binding Reason}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                                     IsVisible="{Binding HasReason}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Timestamp}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                          <TextBlock Text="{Binding Expires}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+
+      <!-- What the last action did; shown only while there is something to say. -->
+      <Border Grid.Row="3" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Padding="28,12,24,12">
+        <Border.IsVisible>
+          <MultiBinding Converter="{x:Static BoolConverters.Or}">
+            <Binding Path="HasError" />
+            <Binding Path="HasStatus" />
+            <Binding Path="IsBusy" />
+          </MultiBinding>
+        </Border.IsVisible>
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <StackPanel Spacing="3" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ErrorMessage, Converter={StaticResource Localize}}" IsVisible="{Binding HasError}"
+                       Classes="footnote danger wrap" />
+            <TextBlock Text="{Binding StatusMessage, Converter={StaticResource Localize}}" IsVisible="{Binding HasStatus}"
+                       Classes="footnote success wrap" />
+          </StackPanel>
+          <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="70" Height="3" IsVisible="{Binding IsBusy}"
+                       VerticalAlignment="Center" Background="Transparent" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

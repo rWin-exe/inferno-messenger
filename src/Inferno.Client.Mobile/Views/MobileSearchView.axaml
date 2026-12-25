@@ -1,0 +1,56 @@
+<UserControl
+             xmlns:loc="using:Inferno.Client.Localization" xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             xmlns:models="using:Inferno.Client.Models"
+             x:Class="Inferno.Client.Mobile.Views.MobileSearchView"
+             x:DataType="vm:SearchViewModel"
+             Background="{DynamicResource CanvasBrush}">
+  <Grid RowDefinitions="Auto,Auto,*,Auto">
+    <Border Classes="mobileHeader">
+      <Grid Margin="4,6,16,6" ColumnDefinitions="Auto,*" ColumnSpacing="2">
+        <Button Classes="icon" Width="44" Height="44" Command="{Binding CloseCommand}"
+                AutomationProperties.Name="Zurück" loc:AppLocalization.Translate="True">
+          <Path Data="{StaticResource IconChevronLeft}" Width="22" Height="22" />
+        </Button>
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" Classes="subtitle trim" FontWeight="SemiBold" />
+          <TextBlock Text="Nachrichten durchsuchen" Classes="footnote secondary trim" loc:AppLocalization.Translate="True" />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Border Grid.Row="1" Margin="14,10" Classes="mobileSurface" Padding="8">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+        <TextBox Text="{Binding Query}" PlaceholderText="Mindestens 2 Zeichen …"  loc:AppLocalization.Translate="True"/>
+        <Button Grid.Column="1" Classes="primary" Content="Suchen" Command="{Binding SearchCommand}"  loc:AppLocalization.Translate="True"/>
+      </Grid>
+    </Border>
+    <ScrollViewer Grid.Row="2" Margin="14,0" VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{Binding Hint}" Classes="footnote secondary trim" TextWrapping="Wrap" Margin="2,4,2,0" />
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6" Margin="2,4">
+          <TextBlock Text="{Binding Status}" Classes="footnote secondary trim" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="secondary" Content="Anhalten" Command="{Binding CancelSearchCommand}"
+                  IsVisible="{Binding IsSearchingLocally}" loc:AppLocalization.Translate="True"/>
+        </Grid>
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsSearchingLocally}" Margin="2,0" />
+        <ItemsControl ItemsSource="{Binding Results}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="models:SearchResultViewModel">
+              <Button Classes="ghost" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Stretch" Padding="8,6">
+                <StackPanel Spacing="2">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding AuthorName}" FontWeight="SemiBold" FontSize="{DynamicResource FontSizeFootnote}" />
+                    <TextBlock Grid.Column="1" Text="{Binding TimeLabel}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+                  </Grid>
+                  <TextBlock Text="{Binding Content}" TextWrapping="Wrap" FontSize="{DynamicResource FontSizeCaption}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

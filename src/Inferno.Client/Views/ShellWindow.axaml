@@ -1,0 +1,1958 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Inferno.Client.Localization"
+        xmlns:vm="using:Inferno.Client.ViewModels"
+        xmlns:models="using:Inferno.Client.Models"
+        xmlns:controls="using:Inferno.Client.Controls"
+        xmlns:services="using:Inferno.Client.Services"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1360" d:DesignHeight="860"
+        x:Class="Inferno.Client.Views.ShellWindow"
+        x:DataType="vm:ShellViewModel"
+        x:CompileBindings="True"
+        Title="{Binding WindowTitle}"
+        Width="1280" Height="810"
+        MinWidth="1060" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        KeyboardNavigation.TabNavigation="Cycle"
+        Background="{DynamicResource CanvasBrush}">
+  <Window.Styles>
+    <Style Selector="Button.room">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="10,9" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Margin" Value="0,1" />
+    </Style>
+    <Style Selector="Button.room:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+    </Style>
+    <Style Selector="Button.room.active /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    </Style>
+    <Style Selector="Button.room.active">
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.room Path.roomIcon">
+      <Setter Property="Stroke" Value="{DynamicResource TextTertiaryBrush}" />
+    </Style>
+    <Style Selector="Button.room.active Path.roomIcon">
+      <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="Button.room.active TextBlock.roomName">
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+
+    <Style Selector="Border.message">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <!-- Inside a block: close to the message before it. -->
+    <Style Selector="Border.message.continuation">
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="Margin" Value="0" />
+    </Style>
+    <Style Selector="Border.message:pointerover">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+    </Style>
+    <Style Selector="Border.message.highlight">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="TextBlock.hoverTime">
+      <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Border.message:pointerover TextBlock.hoverTime">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Border.messageToolbar">
+      <Setter Property="Background" Value="{DynamicResource OverlayBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DialogBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+      <Setter Property="Padding" Value="3" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Margin" Value="0,-20,8,0" />
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="{DynamicResource MotionFast}" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.message:pointerover Border.messageToolbar, Border.message:focus-within Border.messageToolbar">
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+    <Style Selector="Border.messageToolbar Button.tinyIcon.danger:pointerover Path">
+      <Setter Property="Stroke" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="StackPanel.memberActions">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="{DynamicResource MotionFast}" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.memberRow:pointerover StackPanel.memberActions">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+
+    <Style Selector="Button.replyQuote">
+      <Setter Property="Background" Value="{DynamicResource InsetBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.replyQuote:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+    </Style>
+
+    <Style Selector="Button.quickSwitch">
+      <Setter Property="Background" Value="{DynamicResource InsetBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="10,6,6,6" />
+      <Setter Property="MinHeight" Value="34" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.quickSwitch:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RaisedHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+    </Style>
+
+    <Style Selector="Button.jumpToLatest">
+      <Setter Property="Background" Value="{DynamicResource OverlayBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DialogBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="16" />
+      <Setter Property="Padding" Value="14,7" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="Button.jumpToLatest:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource RaisedHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+    </Style>
+
+    <Style Selector="Button.notification">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.notification:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+    </Style>
+
+    <Style Selector="Button.reaction">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="5,2" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
+    <Style Selector="Button.reaction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}" />
+    </Style>
+
+    <Style Selector="Button.tinyIcon">
+      <Setter Property="Width" Value="27" />
+      <Setter Property="Height" Value="27" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.tinyIcon:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+    </Style>
+    <Style Selector="Button.tinyIcon Path">
+      <Setter Property="Stroke" Value="{DynamicResource TextTertiaryBrush}" />
+      <Setter Property="StrokeThickness" Value="1.7" />
+      <Setter Property="Width" Value="14" />
+      <Setter Property="Height" Value="14" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.tinyIcon:pointerover Path">
+      <Setter Property="Stroke" Value="{DynamicResource TextBrush}" />
+    </Style>
+
+    <Style Selector="Border.memberRow">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style Selector="Border.memberRow:pointerover">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+    </Style>
+
+    <Style Selector="Border.badge">
+      <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="MinWidth" Value="18" />
+      <Setter Property="Height" Value="18" />
+      <Setter Property="Padding" Value="5,0" />
+    </Style>
+    <Style Selector="Button.headerAction">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="12,8" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeFootnote}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.headerAction:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Button.headerAction.connected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource VoiceSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource VoiceBorderBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource VoiceBrush}" />
+    </Style>
+    <Style Selector="Button.emoji">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.emoji:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.emojiCategories">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.emojiCategories ListBoxItem">
+      <Setter Property="Padding" Value="7,4" />
+      <Setter Property="Margin" Value="0,0,3,3" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.emojiCategories ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource FillHoverBrush}" />
+    </Style>
+    <Style Selector="ListBox.emojiCategories ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+    <Style Selector="ListBox.emojiGrid">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="ListBox.emojiGrid ListBoxItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox.emojiGrid ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.emojiGrid ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+  </Window.Styles>
+
+  <Panel>
+    <Grid ColumnDefinitions="296,*,Auto">
+      <!-- SIDEBAR -->
+      <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,Auto">
+          <Grid Margin="20,18,14,0" ColumnDefinitions="*,Auto">
+            <StackPanel Orientation="Horizontal" Spacing="11">
+              <Border Width="38" Height="38" CornerRadius="12" Classes="logoTile">
+                <Image Source="avares://Inferno.Client/Assets/inferno-96.png" RenderOptions.BitmapInterpolationMode="HighQuality"
+                       Stretch="Uniform" Width="31" Height="29"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel VerticalAlignment="Center" Spacing="0">
+                <TextBlock Text="INFERNO" FontSize="{DynamicResource FontSizeSubtitle}" FontWeight="Bold" LetterSpacing="3" loc:AppLocalization.Translate="True" />
+                <TextBlock Text="{Binding ServerName}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+              <Button x:Name="NotificationsButton" Classes="icon" ToolTip.Tip="Benachrichtigungen" Width="32" Height="32"
+                      AutomationProperties.Name="Benachrichtigungen" loc:AppLocalization.Translate="True">
+                <Grid Width="16" Height="16">
+                  <Path Data="{StaticResource IconBell}" Width="16" Height="16" />
+                  <Border IsVisible="{Binding HasNotifications}" Background="{DynamicResource AccentBrush}"
+                          CornerRadius="7" MinWidth="14" Height="14" Padding="3,0"
+                          HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-5,-5,0">
+                    <TextBlock Text="{Binding NotificationCount}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                               Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                  </Border>
+                </Grid>
+                <Button.Flyout>
+                  <Flyout Placement="BottomEdgeAlignedRight">
+                    <Border Width="340" MaxHeight="420" Background="{DynamicResource RaisedBrush}"
+                            BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1" CornerRadius="11"
+                            Padding="10">
+                      <Grid RowDefinitions="Auto,*">
+                        <Grid ColumnDefinitions="*,Auto" Margin="4,0,4,8">
+                          <TextBlock Text="Benachrichtigungen" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold"
+                                     loc:AppLocalization.Translate="True" />
+                          <Button Grid.Column="1" Classes="ghost" Content="Alle löschen" FontSize="{DynamicResource FontSizeCaption}"
+                                  Command="{Binding ClearNotificationsCommand}"
+                                  loc:AppLocalization.Translate="True" />
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" MaxHeight="350" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      HorizontalContentAlignment="Stretch">
+                          <StackPanel HorizontalAlignment="Stretch">
+                            <Button Classes="notification" IsVisible="{Binding !HasNotifications}"
+                                    IsHitTestVisible="False" HorizontalAlignment="Stretch"
+                                    Width="{Binding $parent[ScrollViewer].Viewport.Width}">
+                              <TextBlock Text="Keine neuen Benachrichtigungen." FontSize="{DynamicResource FontSizeCaption}"
+                                         Foreground="{DynamicResource TextTertiaryBrush}"
+                                         loc:AppLocalization.Translate="True" />
+                            </Button>
+                            <ItemsControl ItemsSource="{Binding Notifications}" HorizontalAlignment="Stretch">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:NotificationItemViewModel">
+                                  <StackPanel Spacing="2" Margin="0,1" HorizontalAlignment="Stretch">
+                                    <Button Classes="notification" Command="{Binding OpenCommand}"
+                                            HorizontalAlignment="Stretch"
+                                            Width="{Binding $parent[ScrollViewer].Viewport.Width}">
+                                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                        <Border Width="28" Height="28" CornerRadius="14"
+                                                Background="{DynamicResource AccentSoftBrush}">
+                                          <TextBlock Text="{Binding Initials}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                                                     Foreground="{DynamicResource AccentTextBrush}"
+                                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="1">
+                                          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                              <TextBlock Text="{Binding Sender}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                                                         TextTrimming="CharacterEllipsis" />
+                                              <TextBlock Text="{Binding Conversation}" FontSize="{DynamicResource FontSizeCaption}"
+                                                         Foreground="{DynamicResource TextTertiaryBrush}"
+                                                         VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding TimeLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}" />
+                                          </Grid>
+                                          <TextBlock Text="{Binding Body}" FontSize="{DynamicResource FontSizeCaption}"
+                                                     Foreground="{DynamicResource TextSecondaryBrush}"
+                                                     TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                      </Grid>
+                                    </Button>
+                                    <Button Classes="smallAction" Content="Antworten"
+                                            Command="{Binding ReplyCommand}" IsVisible="{Binding CanReply}"
+                                            HorizontalAlignment="Right" Padding="8,3" FontSize="{DynamicResource FontSizeCaption}"  loc:AppLocalization.Translate="True"/>
+                                  </StackPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </StackPanel>
+                        </ScrollViewer>
+                      </Grid>
+                    </Border>
+                  </Flyout>
+                </Button.Flyout>
+              </Button>
+              <!-- While a background job of the server fails (administrators
+                   only), the crown carries a red mark and its tooltip says
+                   what fails: it stays until the job works again, unlike a
+                   toast, and the header keeps room for the server's name. -->
+              <Button Classes="icon" Command="{Binding OpenAdminCommand}" IsVisible="{Binding CanModerate}"
+                      AutomationProperties.Name="Server und Moderation"
+                      AutomationProperties.HelpText="{Binding ServerHealth.ShellHint}"
+                      Width="32" Height="32" loc:AppLocalization.Translate="True">
+                <ToolTip.Tip>
+                  <StackPanel Spacing="3" MaxWidth="320">
+                    <TextBlock Text="Server &amp; Moderation" loc:AppLocalization.Translate="True" />
+                    <TextBlock Text="{Binding ServerHealth.ShellHint}" IsVisible="{Binding ServerHealth.HasProblems}"
+                               Foreground="{DynamicResource DangerBrush}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </ToolTip.Tip>
+                <Grid Width="16" Height="16">
+                  <Path Data="{StaticResource IconCrown}" Width="16" Height="16" IsVisible="{Binding IsAdmin}" />
+                  <Path Data="{StaticResource IconShield}" Width="15" Height="15" IsVisible="{Binding !IsAdmin}" />
+                  <Ellipse Width="8" Height="8" Fill="{DynamicResource DangerBrush}"
+                           IsVisible="{Binding ServerHealth.HasProblems}"
+                           HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-3,-3,0" />
+                </Grid>
+              </Button>
+              <Button Classes="icon" Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="Einstellungen"
+                      ToolTip.Tip="Einstellungen" Width="32" Height="32" loc:AppLocalization.Translate="True">
+                <Path Data="{StaticResource IconSettings}" Width="16" Height="16" />
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Grid.Row="1" Margin="14,16,14,0" Spacing="8">
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusControl}" Padding="11,8">
+              <Grid ColumnDefinitions="Auto,*,Auto">
+                <Grid Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,8,0">
+                  <Ellipse Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding IsConnected}" />
+                  <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" IsVisible="{Binding !IsConnected}" />
+                </Grid>
+                <StackPanel Grid.Column="1" Spacing="0">
+                  <TextBlock Text="{Binding ServerSubtitle}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <TextBlock Text="{Binding OnlineCountLabel, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconWifi}" Stroke="{DynamicResource SuccessBrush}"
+                      StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                      Stretch="Uniform" Width="14" Height="14" IsVisible="{Binding IsConnected}" />
+                <Path Grid.Column="2" Data="{StaticResource IconWifiOff}" Stroke="{DynamicResource AccentTextBrush}"
+                      StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round"
+                      Stretch="Uniform" Width="14" Height="14" IsVisible="{Binding !IsConnected}" />
+              </Grid>
+            </Border>
+            <!-- Ctrl+K, also as a field to click: jump to any room or whisper. -->
+            <Button Classes="quickSwitch" Click="OnQuickSwitcherClicked"
+                    AutomationProperties.Name="Raum oder Person suchen (Strg+K)" loc:AppLocalization.Translate="True">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <Path Data="{StaticResource IconSearch}" Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="2"
+                      Stretch="Uniform" Width="13" Height="13" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="Springen zu …" Classes="footnote tertiary" VerticalAlignment="Center"
+                           loc:AppLocalization.Translate="True" />
+                <Border Grid.Column="2" Classes="tag">
+                  <TextBlock Text="Strg+K" loc:AppLocalization.Translate="True" />
+                </Border>
+              </Grid>
+            </Button>
+          </StackPanel>
+
+          <Grid Grid.Row="2" RowDefinitions="Auto,*" Margin="16,18,16,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Orientation="Horizontal" Spacing="2">
+                <Button Classes="sidebarTab" Classes.active="{Binding IsRoomListMode}"
+                        Command="{Binding ShowRoomsCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="RÄUME" loc:AppLocalization.Translate="True" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="sidebarTab" Classes.active="{Binding IsWhisperListMode}"
+                        Command="{Binding ShowWhispersCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="FLÜSTERN" loc:AppLocalization.Translate="True" />
+                    <Border IsVisible="{Binding HasWhisperUnread}" Background="{DynamicResource AccentBrush}"
+                            CornerRadius="8" MinWidth="16" Height="16" Padding="4,0">
+                      <TextBlock Text="{Binding WhisperUnreadBadge}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                                 Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center"
+                                 VerticalAlignment="Center" />
+                    </Border>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="0">
+                <Button Classes="icon" Command="{Binding MarkAllReadCommand}"
+                        AutomationProperties.Name="Alle als gelesen markieren"
+                        ToolTip.Tip="Alle Räume und Flüsterungen als gelesen markieren" Width="26" Height="26"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        loc:AppLocalization.Translate="True">
+                  <Path Data="{StaticResource IconCheck}" Width="16" Height="11"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" Stretch="Uniform" />
+                </Button>
+                <Button Classes="icon" Command="{Binding OpenPrivateRoomCommand}"
+                        AutomationProperties.Name="Privaten Raum erstellen oder beitreten"
+                        ToolTip.Tip="Privaten Raum erstellen oder beitreten" Width="26" Height="26" loc:AppLocalization.Translate="True">
+                  <Path Data="{StaticResource IconPlus}" Width="14" Height="14" />
+                </Button>
+              </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0,8,0,0">
+              <ScrollViewer x:Name="RoomScroll" IsVisible="{Binding IsRoomListMode}" Focusable="True"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Raumliste" loc:AppLocalization.Translate="True">
+                <ItemsControl ItemsSource="{Binding Rooms}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:RoomItemViewModel">
+                      <Button Classes="room" Classes.active="{Binding IsActive}" Command="{Binding SelectCommand}"
+                              Width="{Binding $parent[ScrollViewer].Viewport.Width}"
+                              AutomationProperties.Name="{Binding Name}">
+                        <Button.ContextFlyout>
+                          <MenuFlyout>
+                            <MenuItem Header="Raum öffnen" Command="{Binding SelectCommand}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Voice beitreten/verlassen" Command="{Binding ToggleVoiceCommand}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Raum verwalten" Command="{Binding ManageCommand}" IsVisible="{Binding CanManage}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="{Binding MuteLabel}" Command="{Binding ToggleMuteCommand}" />
+                            <MenuItem Header="{Binding FavoriteLabel}" Command="{Binding ToggleFavoriteCommand}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Als gelesen markieren" Command="{Binding MarkReadCommand}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Alle als gelesen markieren" Command="{Binding MarkAllReadCommand}" loc:AppLocalization.Translate="True" />
+                          </MenuFlyout>
+                        </Button.ContextFlyout>
+                        <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto">
+                          <Grid Width="15" Height="15" VerticalAlignment="Center" Margin="1,0,8,0">
+                            <Path Data="{StaticResource IconHash}" Classes="roomIcon" StrokeThickness="1.7"
+                                  Stretch="Uniform" Width="15" Height="15" IsVisible="{Binding !IsPrivate}" />
+                            <Path Data="{StaticResource IconLock}" Classes="roomIcon" StrokeThickness="1.7"
+                                  Stretch="Uniform" Width="14" Height="14" IsVisible="{Binding IsPrivate}" />
+                          </Grid>
+                          <TextBlock Grid.Column="1" Text="{Binding Name}" Classes="roomName" FontSize="{DynamicResource FontSizeBody}"
+                                     FontWeight="Medium" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="3" IsVisible="{Binding HasVoice}">
+                              <Path Data="{StaticResource IconVolume2}" Stroke="{DynamicResource VoiceBrush}"
+                                    StrokeThickness="1.7" Stretch="Uniform" Width="12" Height="12" />
+                              <TextBlock Text="{Binding VoiceCount}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource VoiceBrush}" />
+                            </StackPanel>
+                            <Path Data="{StaticResource IconStar}" Stroke="{DynamicResource AccentTextBrush}"
+                                  StrokeThickness="1.5" Stretch="Uniform" Width="10" Height="10"
+                                  IsVisible="{Binding IsFavorite}" ToolTip.Tip="Favorit" loc:AppLocalization.Translate="True" />
+                            <Path Data="{StaticResource IconVolumeX}" Stroke="{DynamicResource TextTertiaryBrush}"
+                                  StrokeThickness="1.5" Stretch="Uniform" Width="11" Height="11"
+                                  IsVisible="{Binding IsMuted}" ToolTip.Tip="Stummgeschaltet" loc:AppLocalization.Translate="True" />
+                            <TextBlock Text="{Binding LastMessageTime}" FontSize="{DynamicResource FontSizeCaption}"
+                                       Foreground="{DynamicResource TextTertiaryBrush}"
+                                       VerticalAlignment="Center" IsVisible="{Binding HasUnread}" />
+                            <Border Classes="badge" IsVisible="{Binding HasUnread}">
+                              <TextBlock Text="{Binding UnreadBadge}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                                         Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center"
+                                         VerticalAlignment="Center" />
+                            </Border>
+                          </StackPanel>
+                          <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Subtitle}"
+                                     FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                                     TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                        </Grid>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+
+              <ScrollViewer x:Name="WhisperScroll" IsVisible="{Binding IsWhisperListMode}" Focusable="True"
+                            HorizontalContentAlignment="Stretch"
+                            VerticalScrollBarVisibility="Auto" AutomationProperties.Name="Flüsterliste" loc:AppLocalization.Translate="True">
+                <Grid RowDefinitions="Auto,*">
+                  <ItemsControl ItemsSource="{Binding Whispers}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="models:WhisperItemViewModel">
+                        <Button Classes="room" Classes.active="{Binding IsActive}" Command="{Binding SelectCommand}"
+                              Width="{Binding $parent[ScrollViewer].Viewport.Width}"
+                              AutomationProperties.Name="{Binding DisplayName}">
+                          <Button.ContextFlyout>
+                            <MenuFlyout>
+                              <MenuItem Header="Unterhaltung öffnen" Command="{Binding SelectCommand}" loc:AppLocalization.Translate="True" />
+                              <MenuItem Header="{Binding MuteLabel}" Command="{Binding ToggleMuteCommand}" />
+                              <MenuItem Header="{Binding FavoriteLabel}" Command="{Binding ToggleFavoriteCommand}" loc:AppLocalization.Translate="True" />
+                              <MenuItem Header="Als gelesen markieren" Command="{Binding MarkReadCommand}" loc:AppLocalization.Translate="True" />
+                            </MenuFlyout>
+                          </Button.ContextFlyout>
+                          <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" Margin="0,1">
+                            <controls:Avatar Grid.RowSpan="2" Width="30" Height="30" Size="30"
+                                             DisplayName="{Binding DisplayName}" Accent="{Binding Accent}"
+                                             ShowStatus="{Binding IsOnline}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                                         TextTrimming="CharacterEllipsis" MaxWidth="135" />
+                              <Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessBrush}"
+                                    StrokeThickness="2.4" Width="9" Height="9" Stretch="Uniform"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsVerified}"
+                                    ToolTip.Tip="Verifiziert" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconAlertTriangle}" Stroke="{DynamicResource WarningTextBrush}"
+                                    StrokeThickness="2" Width="10" Height="10" Stretch="Uniform"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsVerificationChanged}"
+                                    ToolTip.Tip="Sicherheitsnummer geändert" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconCrown}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.5" Width="10" Height="10" Stretch="Uniform"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsAdmin}" />
+                              <Path Data="{StaticResource IconShield}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.4" Width="9" Height="9" Stretch="Uniform"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsModerator}" />
+                              <Path Data="{StaticResource IconStar}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.5" Width="9" Height="9" Stretch="Uniform"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsFavorite}" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconVolumeX}" Stroke="{DynamicResource TextTertiaryBrush}"
+                                    StrokeThickness="1.4" Width="9" Height="9" Stretch="Uniform"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsMuted}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding LastMessageTime}" FontSize="{DynamicResource FontSizeCaption}"
+                                         Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
+                              <Border Classes="badge" IsVisible="{Binding HasUnread}" Height="17" MinWidth="17">
+                                <TextBlock Text="{Binding UnreadBadge}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                                           Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                              </Border>
+                            </StackPanel>
+                            <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Subtitle}"
+                                       FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                                       TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Border Grid.Row="1" IsVisible="{Binding !HasWhispers}" Background="{DynamicResource SurfaceBrush}"
+                          BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+                          Padding="14,12" Margin="0,8,0,0">
+                    <StackPanel Spacing="4">
+                      <TextBlock Text="Noch kein Geflüster." FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold" loc:AppLocalization.Translate="True" />
+                      <TextBlock Text=" Bewege den Mauszeiger über ein Mitglied und wähle das Nachrichten-Icon."
+                                 FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+                    </StackPanel>
+                  </Border>
+                </Grid>
+              </ScrollViewer>
+            </Grid>
+          </Grid>
+
+          <!-- VOICE CARD -->
+          <Border Grid.Row="3" Margin="14,4,14,10" CornerRadius="14" Padding="14,13"
+                  Background="{DynamicResource VoiceGradientBrush}" BorderBrush="{DynamicResource VoiceBorderBrush}" BorderThickness="1">
+            <StackPanel Spacing="10">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Grid Width="16" Height="16">
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource VoiceBrush}" IsVisible="{Binding IsVoiceConnected}" />
+                    <Ellipse Width="7" Height="7" Fill="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding !IsVoiceConnected}" />
+                  </Grid>
+                  <TextBlock Text="VOICE" Classes="overline" Foreground="{DynamicResource VoiceBrush}" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{Binding VoiceDuration}" FontSize="{DynamicResource FontSizeCaption}"
+                           Foreground="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding IsVoiceConnected}" />
+              </Grid>
+
+              <StackPanel IsVisible="{Binding IsVoiceConnected}" Spacing="9">
+                <StackPanel Spacing="1">
+                  <TextBlock Text="{Binding ActiveVoiceRoomName}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding VoiceStatusText, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <!-- Every call is encrypted: green with the key, muted while
+                       it comes, red when this device or a member has none. -->
+                  <TextBlock Text="{Binding VoiceE2eeStatusText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource SuccessBrush}" IsVisible="{Binding IsVoiceE2eeActive}"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding VoiceE2eeStatusText}" FontSize="{DynamicResource FontSizeCaption}"
+                             Foreground="{DynamicResource TextSecondaryBrush}" IsVisible="{Binding IsVoiceE2eePending}"
+                             TextWrapping="Wrap" />
+                  <TextBlock Text="{Binding VoiceE2eeStatusText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource DangerBrush}" IsVisible="{Binding HasVoiceE2eeProblem}"
+                             TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                  <TextBlock Text="{Binding VoiceKeyMissingText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource DangerBrush}" IsVisible="{Binding HasVoiceKeyMissing}"
+                             TextWrapping="Wrap" AutomationProperties.LiveSetting="Assertive" />
+                  <TextBlock Text="{Binding VoiceNotAdmittedText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding HasVoiceNotAdmitted}"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+                <ProgressBar Classes="level" Value="{Binding InputLevel}" />
+                <Button Classes="ghost" Padding="0" HorizontalAlignment="Left" ToolTip.Tip="Voice-Diagnose" loc:AppLocalization.Translate="True">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <Path Data="{StaticResource IconWaves}" Stroke="{DynamicResource VoiceBrush}" StrokeThickness="1.6"
+                          Stretch="Uniform" Width="12" Height="12" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding VoiceMetricsText, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                  </StackPanel>
+                  <Button.Flyout>
+                    <Flyout Placement="Top">
+                      <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+                              BorderThickness="1" CornerRadius="11" Padding="14" Width="270">
+                        <StackPanel Spacing="8">
+                          <TextBlock Text="VOICE-DIAGNOSE" Classes="overline" Foreground="{DynamicResource VoiceBrush}" loc:AppLocalization.Translate="True" />
+                          <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="5">
+                            <TextBlock Text="Signal-RTT" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+                            <TextBlock Grid.Column="1" Text="{Binding VoiceRttText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="1" Text="Paketverlust" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding VoiceLossText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="2" Text="Jitter" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding VoiceJitterText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
+                            <TextBlock Grid.Row="3" Text="RX / TX Frames" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding VoicePacketsText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" />
+                          </Grid>
+                          <!-- One fingerprint per participant: the same as in a
+                               whisper with that member. -->
+                          <StackPanel Spacing="3" IsVisible="{Binding HasVoiceSafetyNumber}">
+                            <TextBlock Text="Sicherheitsnummern" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+                            <TextBlock Text="{Binding VoiceSafetyNumber}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCode}"
+                                       FontWeight="SemiBold" TextWrapping="Wrap" />
+                            <Button Classes="ghost" Content="Sicherheitsnummern kopieren"
+                                    Command="{Binding CopyVoiceSafetyNumberCommand}" FontSize="{DynamicResource FontSizeCaption}"
+                                    HorizontalAlignment="Left" Padding="0" loc:AppLocalization.Translate="True" />
+                          </StackPanel>
+                          <TextBlock Text="Vergleiche jede Nummer außerhalb von Inferno mit ihrem Konto; sie ist dieselbe wie im Flüstern. Ziel: &lt; 80 ms Relay-Latenz im LAN."
+                                     FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+                        </StackPanel>
+                      </Border>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="6">
+                  <Button Classes="icon" Classes.active="{Binding IsMuted}" Command="{Binding ToggleMuteCommand}"
+                          AutomationProperties.Name="Mikrofon stummschalten"
+                          ToolTip.Tip="Mikrofon stummschalten" HorizontalAlignment="Center" loc:AppLocalization.Translate="True">
+                    <Grid Width="16" Height="16">
+                      <Path Data="{StaticResource IconMic}" Width="16" Height="16" IsVisible="{Binding !IsMuted}" />
+                      <Path Data="{StaticResource IconMicOff}" Width="16" Height="16" IsVisible="{Binding IsMuted}" />
+                    </Grid>
+                  </Button>
+                  <Button Grid.Column="1" Classes="icon" Classes.active="{Binding IsDeafened}" Command="{Binding ToggleDeafenCommand}"
+                          AutomationProperties.Name="Ton deaktivieren"
+                          ToolTip.Tip="Ton deaktivieren" HorizontalAlignment="Center" loc:AppLocalization.Translate="True">
+                    <Grid Width="16" Height="16">
+                      <Path Data="{StaticResource IconHeadphones}" Width="16" Height="16" IsVisible="{Binding !IsDeafened}" />
+                      <Path Data="{StaticResource IconHeadphoneOff}" Width="16" Height="16" IsVisible="{Binding IsDeafened}" />
+                    </Grid>
+                  </Button>
+                  <Button Grid.Column="2" Classes="icon" Command="{Binding DisconnectVoiceCommand}"
+                          AutomationProperties.Name="Voice verlassen"
+                          ToolTip.Tip="Voice verlassen" HorizontalAlignment="Center" loc:AppLocalization.Translate="True">
+                    <Path Data="{StaticResource IconPhoneOff}" Width="16" Height="16" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+
+              <StackPanel IsVisible="{Binding IsVoiceReconnecting}" Spacing="8">
+                <TextBlock Text="VOICE WIEDERHERSTELLEN" Classes="overline" Foreground="{DynamicResource VoiceBrush}" loc:AppLocalization.Translate="True" />
+                <TextBlock Text="{Binding VoiceReconnectStatusText, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeCaption}"
+                           Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                <Button Classes="secondary" Content="Abbrechen" Command="{Binding CancelVoiceReconnectCommand}"
+                        HorizontalAlignment="Left" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+
+              <StackPanel IsVisible="{Binding ShowVoiceIdle}" Spacing="8">
+                <TextBlock Text="Bereit für eine Runde?" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" loc:AppLocalization.Translate="True" />
+                <TextBlock Text="{Binding PttHint}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextWrapping="Wrap" />
+                <Button Classes="voice" Command="{Binding ToggleVoiceCommand}" HorizontalContentAlignment="Center">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <Path Data="{StaticResource IconMic}" Stroke="{DynamicResource VoiceBrush}" StrokeThickness="1.7"
+                          Stretch="Uniform" Width="14" Height="14" />
+                    <TextBlock Text="{Binding VoiceButtonText, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium" />
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- USER CARD -->
+          <Border Grid.Row="4" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="14,10,12,12" ColumnDefinitions="Auto,*,Auto">
+              <controls:Avatar Width="34" Height="34" Size="34" DisplayName="{Binding UserDisplayName}"
+                               Accent="{Binding UserAccent}" ShowStatus="True" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center" Spacing="0">
+                <TextBlock Text="{Binding UserDisplayName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding UserStatus}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                <Button Classes="icon" Classes.active="{Binding IsMuted}" Command="{Binding ToggleMuteCommand}"
+                        AutomationProperties.Name="Mikrofon stummschalten"
+                        IsEnabled="{Binding IsVoiceConnected}" ToolTip.Tip="Mikrofon" Width="29" Height="29" loc:AppLocalization.Translate="True">
+                  <Grid Width="14" Height="14">
+                    <Path Data="{StaticResource IconMic}" Width="14" Height="14" IsVisible="{Binding !IsMuted}" />
+                    <Path Data="{StaticResource IconMicOff}" Width="14" Height="14" IsVisible="{Binding IsMuted}" />
+                  </Grid>
+                </Button>
+                <Button Classes="icon" Classes.active="{Binding IsDeafened}" Command="{Binding ToggleDeafenCommand}"
+                        AutomationProperties.Name="Ton deaktivieren"
+                        IsEnabled="{Binding IsVoiceConnected}" ToolTip.Tip="Kopfhörer" Width="29" Height="29" loc:AppLocalization.Translate="True">
+                  <Grid Width="14" Height="14">
+                    <Path Data="{StaticResource IconHeadphones}" Width="14" Height="14" IsVisible="{Binding !IsDeafened}" />
+                    <Path Data="{StaticResource IconHeadphoneOff}" Width="14" Height="14" IsVisible="{Binding IsDeafened}" />
+                  </Grid>
+                </Button>
+                <Button Classes="icon" Command="{Binding LogoutCommand}" AutomationProperties.Name="Abmelden"
+                        ToolTip.Tip="Abmelden" Width="29" Height="29" loc:AppLocalization.Translate="True">
+                  <Path Data="{StaticResource IconLogOut}" Width="14" Height="14" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- CHAT -->
+      <Grid Grid.Column="1" RowDefinitions="74,Auto,Auto,*,Auto">
+        <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+          <Grid Margin="24,0,20,0" ColumnDefinitions="Auto,*,Auto">
+            <Grid Width="38" Height="38" VerticalAlignment="Center">
+              <Border IsVisible="{Binding !IsWhisperActive}" CornerRadius="11" Background="{DynamicResource InsetBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                <Grid>
+                  <Viewbox Width="22" Height="22" Stretch="Uniform"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding !IsPrivateRoomSelected}">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="{StaticResource IconHash}" Stroke="{DynamicResource AccentTextBrush}"
+                            StrokeThickness="2.1" Stretch="None" />
+                    </Canvas>
+                  </Viewbox>
+                  <Viewbox Width="20" Height="20" Stretch="Uniform"
+                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsVisible="{Binding IsPrivateRoomSelected}">
+                    <Canvas Width="24" Height="24">
+                      <Path Data="{StaticResource IconLock}" Stroke="{DynamicResource AccentTextBrush}"
+                            StrokeThickness="2.1" Stretch="None" />
+                    </Canvas>
+                  </Viewbox>
+                </Grid>
+              </Border>
+              <controls:Avatar IsVisible="{Binding IsWhisperActive}" Width="38" Height="38" Size="38"
+                               DisplayName="{Binding ActivePeerDisplayName}" Accent="{Binding ActivePeerAccent}"
+                               ShowStatus="True" />
+            </Grid>
+            <!-- Clipped: on a narrow window the badges end at the buttons
+                 instead of running underneath them. -->
+            <StackPanel Grid.Column="1" Margin="13,0,16,0" VerticalAlignment="Center"
+                        HorizontalAlignment="Left" Spacing="1" ClipToBounds="True">
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Spacing="8">
+                <!-- Whether one is in this room's voice says the button on the
+                     right and the voice card; here only what the room is. -->
+                <TextBlock Text="{Binding RoomTitle}" FontSize="{DynamicResource FontSizeSubtitle}" FontWeight="SemiBold" LetterSpacing="-0.2"
+                           TextTrimming="CharacterEllipsis" MaxWidth="340" />
+                <Border IsVisible="{Binding IsWhisperActive}" Classes="tag private">
+                  <TextBlock Text="Flüstern" loc:AppLocalization.Translate="True" />
+                </Border>
+                <Border IsVisible="{Binding ShowEncryptedLabel}" Classes="tag success"
+                        ToolTip.Tip="Nur die Geräte der Beteiligten können diese Unterhaltung lesen, der Server nicht."
+                        loc:AppLocalization.Translate="True">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Path Data="{StaticResource IconLock}" />
+                    <TextBlock Text="Verschlüsselt" loc:AppLocalization.Translate="True" />
+                  </StackPanel>
+                </Border>
+                <!-- A whisper whose safety number was compared, and one whose
+                     number changed since: details behind the lock. -->
+                <Border IsVisible="{Binding IsWhisperVerified}" Classes="tag success"
+                        ToolTip.Tip="Verifiziert: Ihr habt eure Sicherheitsnummern verglichen."
+                        loc:AppLocalization.Translate="True">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Path Data="{StaticResource IconCheck}" />
+                    <TextBlock Text="Verifiziert" loc:AppLocalization.Translate="True" />
+                  </StackPanel>
+                </Border>
+                <Border IsVisible="{Binding IsWhisperVerificationChanged}" Classes="tag warning"
+                        ToolTip.Tip="Die Sicherheitsnummer hat sich geändert, seit ihr sie verglichen habt. Vergleicht sie erneut."
+                        loc:AppLocalization.Translate="True">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Path Data="{StaticResource IconAlertTriangle}" />
+                    <TextBlock Text="Sicherheitsnummer geändert" loc:AppLocalization.Translate="True" />
+                  </StackPanel>
+                </Border>
+                <!-- Public rooms say so calmly; the tip explains what that means. -->
+                <Border IsVisible="{Binding IsConversationOpen}" Classes="tag"
+                        ToolTip.Tip="Öffentlicher Raum: Jedes Mitglied dieses Servers kann die Nachrichten lesen, und der Server speichert sie lesbar. Voice ist auch hier Ende-zu-Ende-verschlüsselt."
+                        loc:AppLocalization.Translate="True">
+                  <StackPanel Orientation="Horizontal" Spacing="4">
+                    <Path Data="{StaticResource IconLockOpen}" />
+                    <TextBlock Text="Öffentlich" loc:AppLocalization.Translate="True" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+              <!-- The timer of disappearing messages leads the second line: the
+                   badge row above runs out of room next to the buttons of a
+                   private room. -->
+              <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Background="Transparent"
+                            IsVisible="{Binding HasConversationTimer}" ToolTip.Tip="{Binding ConversationTimerLabel}">
+                  <Path Data="{StaticResource IconClock}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.8"
+                        Stretch="Uniform" Width="10" Height="10" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding ConversationTimerShortLabel}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="·" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center">
+                  <TextBlock.IsVisible>
+                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                      <Binding Path="HasConversationTimer" />
+                      <Binding Path="RoomTopic" Converter="{x:Static StringConverters.IsNotNullOrEmpty}" />
+                    </MultiBinding>
+                  </TextBlock.IsVisible>
+                </TextBlock>
+                <TextBlock Text="{Binding RoomTopic}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis" MaxWidth="620" VerticalAlignment="Center"
+                           HorizontalAlignment="Left" TextAlignment="Left" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Classes="headerAction" Classes.connected="{Binding IsVoiceConnected}"
+                      Command="{Binding ToggleVoiceCommand}" IsEnabled="{Binding CanToggleVoice}"
+                      IsVisible="{Binding !IsWhisperActive}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Data="{StaticResource IconMic}" Stroke="{DynamicResource VoiceBrush}" StrokeThickness="1.7"
+                        Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding VoiceButtonText, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeFootnote}" VerticalAlignment="Center"
+                             Foreground="{DynamicResource TextBrush}" />
+                </StackPanel>
+              </Button>
+              <Button Classes="headerAction" Command="{Binding OpenSearchCommand}"
+                      AutomationProperties.Name="Nachrichten durchsuchen" ToolTip.Tip="Nachrichten durchsuchen" loc:AppLocalization.Translate="True">
+                <Path Data="{StaticResource IconSearch}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.7"
+                      Stretch="Uniform" Width="15" Height="15" />
+              </Button>
+              <Button Classes="headerAction" Command="{Binding ToggleScreenShareCommand}"
+                      AutomationProperties.Name="{Binding ScreenShareButtonText}"
+                      IsVisible="{Binding !IsWhisperActive}" ToolTip.Tip="{Binding ScreenShareButtonText}">
+                <Path Data="{StaticResource IconMonitor}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.7"
+                      Stretch="Uniform" Width="15" Height="15" />
+              </Button>
+              <Button Classes="headerAction" Command="{Binding ViewScreenShareCommand}"
+                      AutomationProperties.Name="{Binding ScreenShareStatusText}"
+                      IsVisible="{Binding CanViewScreenShare}" ToolTip.Tip="{Binding ScreenShareStatusText}">
+                <Path Data="{StaticResource IconMonitor}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7"
+                      Stretch="Uniform" Width="15" Height="15" />
+              </Button>
+              <!-- The selected room stays selected while a whisper is open: only
+                   the room itself offers to manage it. -->
+              <Button Classes="headerAction" Command="{Binding OpenManageRoomCommand}"
+                      AutomationProperties.Name="Privaten Raum verwalten"
+                      ToolTip.Tip="Privaten Raum verwalten" loc:AppLocalization.Translate="True">
+                <Button.IsVisible>
+                  <MultiBinding Converter="{x:Static BoolConverters.And}">
+                    <Binding Path="IsPrivateRoomSelected" />
+                    <Binding Path="IsWhisperActive" Converter="{x:Static BoolConverters.Not}" />
+                  </MultiBinding>
+                </Button.IsVisible>
+                <Path Data="{StaticResource IconLock}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.7"
+                      Stretch="Uniform" Width="15" Height="15" />
+              </Button>
+              <Button Classes="headerAction" Command="{Binding ToggleMembersCommand}"
+                      AutomationProperties.Name="Mitglieder ein- oder ausblenden" ToolTip.Tip="Mitglieder ein-/ausblenden" loc:AppLocalization.Translate="True">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Path Data="{StaticResource IconUsers}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.7"
+                        Stretch="Uniform" Width="15" Height="15" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding OnlineCount}" FontSize="{DynamicResource FontSizeFootnote}" VerticalAlignment="Center"
+                             Foreground="{DynamicResource TextBrush}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="DisappearingButton" Classes="headerAction" IsVisible="{Binding IsConversationEncrypted}"
+                      AutomationProperties.Name="Selbstlöschende Nachrichten"
+                      ToolTip.Tip="Selbstlöschende Nachrichten" loc:AppLocalization.Translate="True">
+                <Path Data="{StaticResource IconClock}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.7"
+                      Stretch="Uniform" Width="15" Height="15" />
+                <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+                          BorderThickness="1" CornerRadius="11" Padding="14" Width="290">
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="SELBSTLÖSCHENDE NACHRICHTEN" Classes="overline" loc:AppLocalization.Translate="True" />
+                      <TextBlock Text="Neue Nachrichten verschwinden nach der gewählten Zeit, mit Anhängen und Reaktionen: auf allen Geräten und auf dem Server."
+                                 FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+                      <ItemsControl x:Name="DisappearingChoicesList" ItemsSource="{Binding DisappearingChoices}" IsEnabled="{Binding CanChangeConversationTimer}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:DisappearingChoiceViewModel">
+                            <RadioButton GroupName="disappearing" Content="{Binding Label}" IsChecked="{Binding IsSelected}"
+                                         Command="{Binding SelectCommand}" Margin="0,1" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Text="Nur der Besitzer des Raums kann das ändern." IsVisible="{Binding ShowTimerOwnerHint}"
+                                 FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" Foreground="{DynamicResource TextTertiaryBrush}" loc:AppLocalization.Translate="True" />
+                      <TextBlock Text="Diese Einstellung trägt keine gültige Signatur. Der Server löscht trotzdem nach dieser Zeit."
+                                 IsVisible="{Binding ShowConversationTimerWarning}"
+                                 FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}" loc:AppLocalization.Translate="True" />
+                    </StackPanel>
+                  </Border>
+                </Flyout>
+                </Button.Flyout>
+              </Button>
+              <Button Classes="headerAction"
+                      AutomationProperties.Name="Sicherheitsnummer prüfen"
+                      IsVisible="{Binding HasWhisperSafetyNumber}"
+                      ToolTip.Tip="Sicherheitsnummer prüfen" loc:AppLocalization.Translate="True">
+                <Path Data="{StaticResource IconLock}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7"
+                      Stretch="Uniform" Width="14" Height="14" />
+                <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight">
+                  <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+                          BorderThickness="1" CornerRadius="11" Padding="14" Width="300">
+                    <StackPanel Spacing="10">
+                      <TextBlock Text="SICHERHEITSNUMMER" Classes="overline" Foreground="{DynamicResource SuccessBrush}" loc:AppLocalization.Translate="True" />
+                      <StackPanel Spacing="4" AutomationProperties.LiveSetting="Polite">
+                        <TextBlock Text="Verifiziert: Ihr habt eure Sicherheitsnummern verglichen." IsVisible="{Binding IsWhisperVerified}"
+                                   FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource SuccessBrush}"
+                                   loc:AppLocalization.Translate="True" />
+                        <TextBlock Text="Noch nicht verifiziert. Vergleicht eure Sicherheitsnummern, am besten persönlich." IsVisible="{Binding IsWhisperUnverified}"
+                                   FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   loc:AppLocalization.Translate="True" />
+                        <TextBlock Text="Die Sicherheitsnummer hat sich geändert, seit ihr sie verglichen habt. Vergleicht sie erneut." IsVisible="{Binding IsWhisperVerificationChanged}"
+                                   FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}"
+                                   loc:AppLocalization.Translate="True" />
+                        <TextBlock Text="Vergleicht die neue Nummer und bestätige die Änderung über dem Eingabefeld. Danach kannst du sie hier verifizieren." IsVisible="{Binding IsWhisperChangePending}"
+                                   FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}"
+                                   loc:AppLocalization.Translate="True" />
+                      </StackPanel>
+                      <TextBlock Text="Stimmt sie auf beiden Geräten überein, liest niemand mit, auch nicht der Server. Vergleicht sie persönlich oder über einen anderen Weg, zum Beispiel indem einer den Code des anderen mit dem Handy scannt."
+                                 FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+                      <controls:QrCodeView Text="{Binding WhisperSafetyCode}" Width="220" HorizontalAlignment="Center"
+                                           AutomationProperties.Name="QR-Code der Sicherheitsnummer" loc:AppLocalization.Translate="True" />
+                      <ItemsControl ItemsSource="{Binding WhisperSafetyRows}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="services:SafetyNumberRow">
+                            <StackPanel Spacing="1" Margin="0,3">
+                              <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" />
+                              <TextBlock Text="{Binding Lines}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCode}" FontWeight="SemiBold"
+                                         LineHeight="20" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <!-- The desktop has no camera to scan with: the digits are compared. -->
+                      <WrapPanel ItemSpacing="6" LineSpacing="6">
+                        <Button Classes="primary" Content="Nummern stimmen überein" Command="{Binding ConfirmWhisperSafetyNumberCommand}"
+                                IsVisible="{Binding CanConfirmWhisperSafetyNumber}" Padding="10,5" FontSize="{DynamicResource FontSizeCaption}" loc:AppLocalization.Translate="True" />
+                        <Button Classes="ghost" Content="Bestätigung zurücknehmen" Command="{Binding WithdrawWhisperVerificationCommand}"
+                                IsVisible="{Binding CanWithdrawWhisperVerification}" FontSize="{DynamicResource FontSizeCaption}" loc:AppLocalization.Translate="True" />
+                        <Button Classes="ghost" Content="Sicherheitsnummer kopieren" Command="{Binding CopyWhisperSafetyNumberCommand}"
+                                FontSize="{DynamicResource FontSizeCaption}" loc:AppLocalization.Translate="True" />
+                      </WrapPanel>
+                    </StackPanel>
+                  </Border>
+                </Flyout>
+                </Button.Flyout>
+              </Button>
+              <Button Classes="headerAction" Command="{Binding CloseWhisperCommand}"
+                      IsVisible="{Binding IsWhisperActive}" ToolTip.Tip="Zurück zum Raum" AutomationProperties.Name="Zurück zum Raum" loc:AppLocalization.Translate="True">
+                <Path Data="{StaticResource IconX}" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.7"
+                      Stretch="Uniform" Width="14" Height="14" />
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="1">
+          <Border IsVisible="{Binding HasConnectionBanner}" AutomationProperties.LiveSetting="Polite" Background="{DynamicResource WarningSoftBrush}"
+                  BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="0,0,0,1" Padding="24,8">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Path Data="{StaticResource IconWifiOff}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.7"
+                    StrokeLineCap="Round" StrokeJoin="Round"
+                    Stretch="Uniform" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,9,0" />
+              <TextBlock Grid.Column="1" Text="{Binding ConnectionBanner, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeFootnote}"
+                         Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Classes="ghost" Padding="10,4" Command="{Binding RetryConnectionCommand}"
+                      IsVisible="{Binding CanRetryConnection}" Content="Erneut verbinden" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+            </Grid>
+          </Border>
+          <!-- Security notices stay here, newest first, until one of the
+               account's devices handled them. -->
+          <ItemsControl ItemsSource="{Binding SecurityNotices}" IsVisible="{Binding HasSecurityNotices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:SecurityNoticeItemViewModel">
+                <Border Classes="securityNotice" Classes.warning="{Binding IsWarning}" Padding="24,8"
+                        AutomationProperties.LiveSetting="Polite">
+                  <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Path Classes="noticeIcon" Data="{StaticResource IconShield}" StrokeThickness="1.7"
+                          Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,9,0" />
+                    <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                      <TextBlock Classes="noticeText" Text="{Binding Text}" FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding TimeLabel}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" Margin="8,0,0,0" VerticalAlignment="Center"
+                                IsVisible="{Binding CanAct}">
+                      <Button Classes="ghost" Padding="10,4" FontSize="{DynamicResource FontSizeFootnote}" Content="{Binding PrimaryLabel}"
+                              Command="{Binding PrimaryCommand}" IsEnabled="{Binding !IsBusy}" />
+                      <Button Classes="ghost" Padding="10,4" FontSize="{DynamicResource FontSizeFootnote}" Content="{Binding SecondaryLabel}"
+                              Command="{Binding SecondaryCommand}" IsVisible="{Binding HasSecondary}" IsEnabled="{Binding !IsBusy}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="Antworten kannst du, sobald dieses Gerät bestätigt ist." FontSize="{DynamicResource FontSizeCaption}"
+                               TextWrapping="Wrap" MaxWidth="220" Margin="8,0,0,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextTertiaryBrush}" IsVisible="{Binding !CanAct}"
+                               loc:AppLocalization.Translate="True" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border IsVisible="{Binding HasRoomMemberBanner}" AutomationProperties.LiveSetting="Polite" Background="{DynamicResource WarningSoftBrush}"
+                  BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="0,0,0,1" Padding="24,8">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Path Data="{StaticResource IconUsers}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.7"
+                    Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,9,0" />
+              <TextBlock Grid.Column="1" Text="{Binding RoomMemberBannerText}" FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap"
+                         Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" />
+              <Button Grid.Column="2" Classes="ghost" Padding="10,4" Margin="8,0,0,0" Command="{Binding AdmitRoomMembersCommand}"
+                      IsVisible="{Binding CanAdmitRoomMembers}" Content="Aufnehmen" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+            </Grid>
+          </Border>
+          <Border IsVisible="{Binding HasAccountIdentityBanner}" AutomationProperties.LiveSetting="Polite" Background="{DynamicResource WarningSoftBrush}"
+                  BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="0,0,0,1" Padding="24,8">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto">
+              <Path Data="{StaticResource IconLock}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.7"
+                    Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,9,0" />
+              <TextBlock Grid.Column="1" Text="{Binding AccountIdentityBannerText}" FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap"
+                         Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="8,0,0,0">
+                <Button Classes="ghost" Padding="10,4" Command="{Binding ApproveDeviceCommand}"
+                        IsVisible="{Binding CanApproveDevice}" Content="Bestätigen" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+                <Button Classes="ghost" Padding="10,4" Command="{Binding ScanPairingQrCommand}"
+                        IsVisible="{Binding CanScanPairingQr}" Content="QR-Code scannen" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+                <Button Classes="ghost" Padding="10,4" Command="{Binding RemoveWaitingDeviceCommand}"
+                        IsVisible="{Binding CanRemoveWaitingDevice}" Content="Entfernen" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+                <Button Classes="ghost" Padding="10,4" Command="{Binding ShowPairingQrCommand}"
+                        IsVisible="{Binding CanShowPairingQr}" Content="QR-Code zeigen" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+                <Button Classes="ghost" Padding="10,4" Command="{Binding OpenSecuritySettingsCommand}"
+                        IsVisible="{Binding AccountIdentityBannerOpensSettings}" Content="Sicherheit öffnen" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+                <Button Classes="ghost" Padding="10,4" Command="{Binding DismissAccountIdentityBannerCommand}"
+                        IsVisible="{Binding CanDismissAccountIdentityBanner}" Content="Verstanden" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+              <!-- No other device: the recovery key confirms this one; with
+                   neither, a new identity in the settings is the last way out. -->
+              <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Spacing="6" Margin="0,8,0,0"
+                          IsVisible="{Binding CanRecoverWithKey}">
+                <TextBlock Text="Kein anderes Gerät mehr? Gib deinen Wiederherstellungsschlüssel ein." FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource WarningTextBrush}" loc:AppLocalization.Translate="True" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" MaxWidth="600" HorizontalAlignment="Left">
+                  <TextBox Text="{Binding AccountRecovery.RecoveryKeyInput}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCode}"
+                           PlaceholderText="Wiederherstellungsschlüssel (ABCD-EFGH-…)"
+                           AutomationProperties.Name="Wiederherstellungsschlüssel" loc:AppLocalization.Translate="True" />
+                  <Button Grid.Column="1" Classes="ghost" Padding="10,4" Command="{Binding AccountRecovery.RecoverCommand}"
+                          Content="Mit Schlüssel bestätigen" FontSize="{DynamicResource FontSizeFootnote}" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                </Grid>
+                <TextBlock Text="{Binding AccountRecovery.Error}" IsVisible="{Binding AccountRecovery.HasError}" FontSize="{DynamicResource FontSizeFootnote}"
+                           TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" />
+                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                  <TextBlock Text="Weder ein Gerät noch den Schlüssel? Dann bleibt nur eine neue Konto-Identität." FontSize="{DynamicResource FontSizeFootnote}"
+                             TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center"
+                             loc:AppLocalization.Translate="True" />
+                  <Button Classes="ghost" Padding="10,4" Command="{Binding OpenSecuritySettingsCommand}"
+                          Content="Sicherheit öffnen" FontSize="{DynamicResource FontSizeFootnote}" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                </WrapPanel>
+              </StackPanel>
+            </Grid>
+          </Border>
+          <Border IsVisible="{Binding IsPairingVisible}" AutomationProperties.LiveSetting="Assertive" Background="{DynamicResource RaisedBrush}"
+                  BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="0,0,0,1" Padding="24,14">
+            <StackPanel Spacing="10" MaxWidth="520" HorizontalAlignment="Left">
+              <TextBlock Text="{Binding PairingTitle}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding PairingText}" FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+              <TextBlock Text="{Binding PairingCode}" IsVisible="{Binding HasPairingCode}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeTitleLarge}"
+                         FontWeight="SemiBold" LetterSpacing="2" AutomationProperties.Name="Code für den Abgleich" loc:AppLocalization.Translate="True" />
+              <controls:QrCodeView Text="{Binding PairingQrText}" IsVisible="{Binding HasPairingQr}" Width="280" HorizontalAlignment="Left"
+                                   AutomationProperties.Name="QR-Code dieses Geräts" loc:AppLocalization.Translate="True" />
+              <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsPairingWaiting}" Width="230" HorizontalAlignment="Left" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="primary" Padding="12,6" Command="{Binding ConfirmPairingCommand}"
+                        IsVisible="{Binding CanDecidePairing}" Content="Stimmt überein" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+                <Button Classes="ghost" Padding="12,6" Command="{Binding RejectPairingCommand}"
+                        IsVisible="{Binding CanDecidePairing}" Content="Stimmt nicht" FontSize="{DynamicResource FontSizeFootnote}" loc:AppLocalization.Translate="True" />
+                <Button Classes="ghost" Padding="12,6" Command="{Binding ClosePairingCommand}"
+                        Content="{Binding PairingCloseText}" FontSize="{DynamicResource FontSizeFootnote}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Border Grid.Row="2" IsVisible="{Binding IsScreenShareActive}"
+                Background="{DynamicResource SuccessSoftBrush}" BorderBrush="{DynamicResource SuccessBorderBrush}"
+                BorderThickness="0,0,0,1" Padding="22,8">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+            <Path Data="{StaticResource IconMonitor}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7"
+                  Stretch="Uniform" Width="16" Height="16" VerticalAlignment="Center" Margin="0,0,9,0" />
+            <TextBlock Grid.Column="1" Text="{Binding ScreenShareStatusText, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                       Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{Binding ScreenShareStatusText, Converter={StaticResource Localize}}" />
+            <Button Grid.Column="2" Classes="secondary" Content="Ansehen" Height="28" Padding="10,3"
+                    Command="{Binding ViewScreenShareCommand}" IsVisible="{Binding CanViewScreenShare}"
+                    VerticalAlignment="Center" Margin="8,0,0,0" loc:AppLocalization.Translate="True" />
+            <Button Grid.Column="3" Classes="secondary" Content="Freigabe beenden" Height="28" Padding="10,3"
+                    Command="{Binding ToggleScreenShareCommand}" IsVisible="{Binding CanStopScreenShare}"
+                    VerticalAlignment="Center" Margin="8,0,0,0" loc:AppLocalization.Translate="True" />
+          </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" RowDefinitions="*">
+          <ScrollViewer x:Name="ChatScroll" Margin="20,10,16,0" HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto" Focusable="True" AutomationProperties.Name="Nachrichtenbereich" loc:AppLocalization.Translate="True">
+            <StackPanel Margin="0,4,0,12" Spacing="1">
+              <Button Classes="secondary" Command="{Binding LoadOlderCommand}" IsVisible="{Binding HasMoreMessages}"
+                      HorizontalAlignment="Center" Margin="0,4,0,12" Padding="12,7" FontSize="{DynamicResource FontSizeFootnote}"
+                      Content="Ältere Nachrichten laden" loc:AppLocalization.Translate="True" />
+              <!-- Joined a private room later: the history starts at the join. -->
+              <Border Classes="banner" IsVisible="{Binding ShowsHistoryFromJoin}" HorizontalAlignment="Center"
+                      Margin="0,6,0,14" Padding="12,8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Path Data="{StaticResource IconLock}" Width="13" Height="13" Stretch="Uniform" VerticalAlignment="Center"
+                        Stroke="{DynamicResource PrivateBrush}" StrokeThickness="1.8" />
+                  <TextBlock Text="{Binding HistoryFromJoinText}" Classes="caption secondary wrap" MaxWidth="520"
+                             VerticalAlignment="Center" />
+                </StackPanel>
+              </Border>
+              <Grid IsVisible="{Binding IsLoadingMessages}" Height="2" Margin="0,0,0,4">
+                <ProgressBar IsIndeterminate="True" Height="2" Background="Transparent"
+                             Foreground="{DynamicResource AccentTextBrush}" />
+              </Grid>
+              <!-- The messages and, between them, every change of the timer of
+                   disappearing messages as a line (ShellViewModel.HistoryItems). -->
+              <ItemsControl ItemsSource="{Binding HistoryItems}">
+                <ItemsControl.DataTemplates>
+                  <DataTemplate DataType="models:TimerChangeViewModel">
+                    <Grid ColumnDefinitions="Auto,*,Auto,Auto" HorizontalAlignment="Center" Margin="24,10,24,8"
+                          ToolTip.Tip="{Binding Warning}">
+                      <Path Data="{StaticResource IconClock}" Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="1.7"
+                            Stretch="Uniform" Width="11" Height="11" VerticalAlignment="Center" Margin="0,0,7,0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" TextAlignment="Center"
+                                 Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                      <TextBlock Grid.Column="2" Text="{Binding TimeLabel}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                                 VerticalAlignment="Center" Margin="8,0,0,0" />
+                      <Path Grid.Column="3" Data="{StaticResource IconAlertTriangle}" IsVisible="{Binding HasWarning}"
+                            Stroke="{DynamicResource WarningTextBrush}" StrokeThickness="2" Stretch="Uniform" Width="11" Height="11"
+                            VerticalAlignment="Center" Margin="7,0,0,0" AutomationProperties.Name="{Binding Warning}" />
+                    </Grid>
+                  </DataTemplate>
+                  <DataTemplate DataType="models:MessageViewModel">
+                    <StackPanel>
+                      <!-- A new day, then where the unread messages begin. -->
+                      <Grid IsVisible="{Binding ShowDayDivider}" ColumnDefinitions="*,Auto,*" Margin="0,14,0,8">
+                        <Border Height="1" Background="{DynamicResource BorderSubtleBrush}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1" Text="{Binding DayLabel}" Classes="caption strong tertiary" Margin="12,0" />
+                        <Border Grid.Column="2" Height="1" Background="{DynamicResource BorderSubtleBrush}" VerticalAlignment="Center" />
+                      </Grid>
+                      <Grid IsVisible="{Binding ShowUnreadDivider}" ColumnDefinitions="*,Auto" Margin="0,12,0,4">
+                        <Border Height="1" Background="{DynamicResource AccentBrush}" VerticalAlignment="Center" Opacity="0.7" />
+                        <Border Grid.Column="1" Classes="tag accent" Margin="8,0,0,0">
+                          <TextBlock Text="Neu" loc:AppLocalization.Translate="True" />
+                        </Border>
+                      </Grid>
+                      <Border Classes="message" Classes.highlight="{Binding IsHighlighted}"
+                              Classes.continuation="{Binding IsContinuation}">
+                        <Border.ContextFlyout>
+                          <MenuFlyout>
+                            <MenuItem Header="Text kopieren" Command="{Binding CopyCommand}" IsEnabled="{Binding CanCopy}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Antworten" Command="{Binding ReplyCommand}" IsEnabled="{Binding CanReply}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Zitieren" Command="{Binding QuoteCommand}" IsEnabled="{Binding CanQuote}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Bearbeiten" Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Löschen" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}" loc:AppLocalization.Translate="True" />
+                          </MenuFlyout>
+                        </Border.ContextFlyout>
+                        <Panel>
+                          <Grid ColumnDefinitions="48,*">
+                            <!-- The avatar starts a block; inside it the time shows on hover. -->
+                            <controls:Avatar Width="36" Height="36" Size="36" DisplayName="{Binding AuthorName}"
+                                             Accent="{Binding AuthorAccent}" VerticalAlignment="Top" HorizontalAlignment="Left"
+                                             Margin="0,2,0,0" IsVisible="{Binding !IsContinuation}" />
+                            <TextBlock Classes="caption tertiary hoverTime" Text="{Binding TimeLabel}"
+                                       IsVisible="{Binding IsContinuation}" VerticalAlignment="Top" Margin="0,3,0,0" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                              <!-- Name and time at the start of a block; what is special about
+                                   the message (edited, disappearing, not sent) on every one. -->
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock Text="{Binding AuthorName}" Classes="strong" IsVisible="{Binding !IsContinuation}"
+                                           Foreground="{Binding AuthorAccent, Converter={StaticResource UserColorBrush}}"
+                                           VerticalAlignment="Center" />
+                                <Path Data="{StaticResource IconCrown}" Stroke="{DynamicResource AccentTextBrush}"
+                                      StrokeThickness="1.6" Stretch="Uniform" Width="12" Height="12" VerticalAlignment="Center"
+                                      ToolTip.Tip="Admin" loc:AppLocalization.Translate="True">
+                                  <Path.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                      <Binding Path="IsAdminAuthor" />
+                                      <Binding Path="!IsContinuation" />
+                                    </MultiBinding>
+                                  </Path.IsVisible>
+                                </Path>
+                                <Path Data="{StaticResource IconShield}" Stroke="{DynamicResource AccentTextBrush}"
+                                      StrokeThickness="1.5" Stretch="Uniform" Width="11" Height="11" VerticalAlignment="Center"
+                                      ToolTip.Tip="Moderator" loc:AppLocalization.Translate="True">
+                                  <Path.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                      <Binding Path="IsModeratorAuthor" />
+                                      <Binding Path="!IsContinuation" />
+                                    </MultiBinding>
+                                  </Path.IsVisible>
+                                </Path>
+                                <TextBlock Text="{Binding TimeLabel}" Classes="caption tertiary" VerticalAlignment="Center"
+                                           IsVisible="{Binding !IsContinuation}" />
+                                <TextBlock Text="{Binding EditedLabel}" Classes="caption tertiary" VerticalAlignment="Center"
+                                           IsVisible="{Binding EditedLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <Path Data="{StaticResource IconClock}" Stroke="{DynamicResource TextTertiaryBrush}"
+                                      StrokeThickness="1.7" Stretch="Uniform" Width="11" Height="11"
+                                      VerticalAlignment="Center" IsVisible="{Binding IsDisappearing}"
+                                      ToolTip.Tip="{Binding ExpiryLabel}" />
+                                <Border IsVisible="{Binding IsUnprotected}" Classes="tag warning"
+                                        ToolTip.Tip="Unverschlüsselt in einem verschlüsselten Gespräch: Nur der Server kann diese Nachricht eingefügt haben. Ihr Text wird nicht angezeigt."
+                                        loc:AppLocalization.Translate="True">
+                                  <TextBlock Text="Ungültig" loc:AppLocalization.Translate="True" />
+                                </Border>
+                                <TextBlock Text="Senden …" Classes="caption tertiary" VerticalAlignment="Center"
+                                           IsVisible="{Binding IsPending}" loc:AppLocalization.Translate="True" />
+                                <TextBlock Text="Nicht gesendet" Classes="caption danger" VerticalAlignment="Center"
+                                           IsVisible="{Binding IsFailed}" loc:AppLocalization.Translate="True" />
+                                <Button Classes="tinyIcon" Command="{Binding RetryCommand}" IsVisible="{Binding IsFailed}"
+                                        AutomationProperties.Name="Nachricht erneut senden" ToolTip.Tip="Erneut senden" loc:AppLocalization.Translate="True">
+                                  <Path Data="{StaticResource IconRefreshCw}" />
+                                </Button>
+                                <Button Classes="tinyIcon" Command="{Binding DiscardCommand}" IsVisible="{Binding IsFailed}"
+                                        AutomationProperties.Name="Nicht gesendete Nachricht verwerfen" ToolTip.Tip="Verwerfen" loc:AppLocalization.Translate="True">
+                                  <Path Data="{StaticResource IconX}" />
+                                </Button>
+                              </StackPanel>
+                              <Button Classes="replyQuote" Command="{Binding JumpToReplyCommand}"
+                                      IsVisible="{Binding HasReply}" HorizontalAlignment="Left" MaxWidth="520" Margin="0,2,0,2"
+                                      AutomationProperties.Name="Zur zitierten Nachricht springen" loc:AppLocalization.Translate="True">
+                                <StackPanel Spacing="1">
+                                  <TextBlock Text="{Binding ReplyAuthor}" Classes="caption strong accent" />
+                                  <TextBlock Text="{Binding ReplyPreview}" Classes="caption secondary trim" MaxWidth="500" />
+                                </StackPanel>
+                              </Button>
+                              <SelectableTextBlock Text="{Binding Content}" TextWrapping="Wrap" LineHeight="21"
+                                                   Margin="0,0,12,0" SelectionBrush="{DynamicResource AccentBrush}"
+                                                   IsVisible="{Binding Content, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                              <TextBlock Text="{Binding IntegrityNote}" IsVisible="{Binding HasIntegrityNote}"
+                                         Classes="caption danger wrap" Margin="0,2,0,0" />
+                                <ItemsControl ItemsSource="{Binding Attachments}" IsVisible="{Binding HasAttachments}"
+                                              Margin="0,3,12,2">
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:AttachmentViewModel">
+                                      <StackPanel Spacing="4" Margin="0,2,0,0" HorizontalAlignment="Left">
+                                      <!-- An image as itself, loaded by the app (ImageThumbnailService). -->
+                                      <Button Classes="thumbnail" IsVisible="{Binding HasThumbnail}" Command="{Binding PreviewCommand}"
+                                              AutomationProperties.Name="Bildvorschau öffnen" loc:AppLocalization.Translate="True">
+                                        <Border>
+                                          <Image Source="{Binding Thumbnail}" MaxWidth="360" MaxHeight="280" Stretch="Uniform" />
+                                        </Border>
+                                      </Button>
+                                      <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                                              BorderThickness="1" CornerRadius="9" Padding="9,7"
+                                              MaxWidth="430" HorizontalAlignment="Left">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                          <Border Width="30" Height="30" CornerRadius="8" Background="{DynamicResource AccentSoftBrush}"
+                                                  VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconPaperclip}" Stroke="{DynamicResource AccentTextBrush}"
+                                                  StrokeThickness="1.7" Stretch="Uniform" Width="14" Height="14"
+                                                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                          </Border>
+                                          <StackPanel Grid.Column="1" Margin="9,0,10,0" VerticalAlignment="Center" Spacing="1">
+                                            <TextBlock Text="{Binding FileName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                                                       TextTrimming="CharacterEllipsis" MaxWidth="300" />
+                                            <TextBlock Text="{Binding SizeLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}" />
+                                          </StackPanel>
+                                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                                            <Button Classes="tinyIcon" Command="{Binding PreviewCommand}"
+                                                    AutomationProperties.Name="Bildvorschau öffnen"
+                                                    IsVisible="{Binding ShowsPreviewButton}"
+                                                    IsEnabled="{Binding !IsDownloading}" ToolTip.Tip="Bildvorschau" loc:AppLocalization.Translate="True">
+                                              <Viewbox Width="16" Height="16" Stretch="Uniform"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Canvas Width="24" Height="24">
+                                                  <Path Data="{StaticResource IconEye}"
+                                                        Stroke="{DynamicResource TextSecondaryBrush}"
+                                                        StrokeThickness="1.7" Stretch="None"
+                                                        Width="24" Height="24" />
+                                                </Canvas>
+                                              </Viewbox>
+                                            </Button>
+                                            <Button Classes="tinyIcon" Command="{Binding DownloadCommand}"
+                                                    AutomationProperties.Name="Anhang herunterladen"
+                                                    IsEnabled="{Binding !IsDownloading}" ToolTip.Tip="Herunterladen" loc:AppLocalization.Translate="True">
+                                              <Path Data="{StaticResource IconDownload}" Stroke="{DynamicResource TextSecondaryBrush}"
+                                                    StrokeThickness="1.7" Stretch="Uniform" Width="14" Height="14" />
+                                            </Button>
+                                          </StackPanel>
+                                        </Grid>
+                                      </Border>
+                                      </StackPanel>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              <ItemsControl ItemsSource="{Binding Reactions}" IsVisible="{Binding HasReactions}" Margin="0,4,0,0">
+                                <ItemsControl.ItemsPanel>
+                                  <ItemsPanelTemplate>
+                                    <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" />
+                                  </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="models:ReactionViewModel">
+                                    <Button Classes="reaction" Command="{Binding ToggleCommand}"
+                                            AutomationProperties.Name="{Binding DisplayText}"
+                                            Content="{Binding DisplayText}" />
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </StackPanel>
+                          </Grid>
+
+                          <!-- Actions on hover, floating at the upper edge. -->
+                          <Border Classes="messageToolbar">
+                            <Border.IsVisible>
+                              <MultiBinding Converter="{x:Static BoolConverters.Or}">
+                                <Binding Path="ShowActions" />
+                                <Binding Path="CanReact" />
+                              </MultiBinding>
+                            </Border.IsVisible>
+                            <StackPanel Orientation="Horizontal">
+                              <Button Classes="tinyIcon" IsVisible="{Binding CanReact}" Click="OnReactionFlyoutClicked"
+                                      AutomationProperties.Name="Reaktion hinzufügen" ToolTip.Tip="Reagieren" loc:AppLocalization.Translate="True">
+                                <Path Data="{StaticResource IconSmile}" />
+                                <Button.Flyout>
+                                  <Flyout Placement="TopEdgeAlignedRight">
+                                    <Border Classes="toast" Padding="6">
+                                      <StackPanel Orientation="Horizontal" Spacing="2">
+                                        <Button Classes="reaction" Command="{Binding AddReactionCommand}" CommandParameter="👍" Content="👍" Click="OnReactionOptionClicked" loc:AppLocalization.Translate="True" />
+                                        <Button Classes="reaction" Command="{Binding AddReactionCommand}" CommandParameter="🔥" Content="🔥" Click="OnReactionOptionClicked" loc:AppLocalization.Translate="True" />
+                                        <Button Classes="reaction" Command="{Binding AddReactionCommand}" CommandParameter="😂" Content="😂" Click="OnReactionOptionClicked" loc:AppLocalization.Translate="True" />
+                                        <Button Classes="reaction" Command="{Binding AddReactionCommand}" CommandParameter="❤️" Content="❤️" Click="OnReactionOptionClicked" loc:AppLocalization.Translate="True" />
+                                        <Button Classes="reaction" Command="{Binding AddReactionCommand}" CommandParameter="🎉" Content="🎉" Click="OnReactionOptionClicked" loc:AppLocalization.Translate="True" />
+                                        <Button Classes="reaction" Command="{Binding AddReactionCommand}" CommandParameter="😮" Content="😮" Click="OnReactionOptionClicked" loc:AppLocalization.Translate="True" />
+                                        <Button Classes="reaction" Command="{Binding AddReactionCommand}" CommandParameter="😢" Content="😢" Click="OnReactionOptionClicked" loc:AppLocalization.Translate="True" />
+                                        <Button Classes="reaction" Command="{Binding AddReactionCommand}" CommandParameter="👀" Content="👀" Click="OnReactionOptionClicked" loc:AppLocalization.Translate="True" />
+                                      </StackPanel>
+                                    </Border>
+                                  </Flyout>
+                                </Button.Flyout>
+                              </Button>
+                              <Button Classes="tinyIcon" Command="{Binding ReplyCommand}" IsVisible="{Binding CanReply}"
+                                      AutomationProperties.Name="Auf Nachricht antworten" ToolTip.Tip="Antworten" loc:AppLocalization.Translate="True">
+                                <Path Data="{StaticResource IconReply}" />
+                              </Button>
+                              <Button Classes="tinyIcon" Command="{Binding EditCommand}" IsVisible="{Binding CanEdit}"
+                                      AutomationProperties.Name="Nachricht bearbeiten" ToolTip.Tip="Bearbeiten" loc:AppLocalization.Translate="True">
+                                <Path Data="{StaticResource IconPencil}" />
+                              </Button>
+                              <Button Classes="tinyIcon danger" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}"
+                                      AutomationProperties.Name="Nachricht löschen" ToolTip.Tip="Löschen" loc:AppLocalization.Translate="True">
+                                <Path Data="{StaticResource IconTrash2}" />
+                              </Button>
+                            </StackPanel>
+                          </Border>
+                        </Panel>
+                      </Border>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.DataTemplates>
+              </ItemsControl>
+              <!-- After jumping to a search hit the list ends before the present. -->
+              <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center" Margin="0,10,0,4"
+                          IsVisible="{Binding HasNewerMessages}">
+                <Button Classes="secondary" Command="{Binding LoadNewerCommand}" Padding="12,7" FontSize="{DynamicResource FontSizeFootnote}"
+                        Content="Neuere Nachrichten laden" loc:AppLocalization.Translate="True" />
+                <Button Classes="secondary" Command="{Binding JumpToLatestCommand}" Padding="12,7" FontSize="{DynamicResource FontSizeFootnote}"
+                        Content="Zu den neuesten" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+              <StackPanel IsVisible="{Binding IsChatEmpty}" HorizontalAlignment="Center" Margin="0,70,0,0" Spacing="12">
+                <Border Width="64" Height="64" CornerRadius="20" Background="{DynamicResource RaisedBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
+                  <Image Source="avares://Inferno.Client/Assets/inferno-96.png" RenderOptions.BitmapInterpolationMode="HighQuality"
+                         Stretch="Uniform" Width="42" Height="39"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Spacing="3" HorizontalAlignment="Center">
+                  <TextBlock Text="Noch ganz still hier." FontSize="{DynamicResource FontSizeSubtitle}" FontWeight="SemiBold" HorizontalAlignment="Center" loc:AppLocalization.Translate="True" />
+                  <TextBlock Text="Mach den Anfang. Deine Crew wartet schon." FontSize="{DynamicResource FontSizeFootnote}"
+                             Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <!-- Back to the newest message while reading further up. -->
+          <Button x:Name="JumpToLatestButton" Classes="jumpToLatest" IsVisible="False" Click="OnJumpToLatestClicked"
+                  HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
+                  AutomationProperties.Name="Zu den neuesten Nachrichten" loc:AppLocalization.Translate="True">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Data="{StaticResource IconArrowDown}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="2"
+                    Stretch="Uniform" Width="12" Height="12" VerticalAlignment="Center" />
+              <TextBlock Text="Neueste Nachrichten" Classes="footnote strong" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </Button>
+        </Grid>
+
+        <Grid Grid.Row="4" Margin="24,0,20,18" RowDefinitions="Auto,Auto">
+          <TextBlock Text="{Binding TypingText}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                     Height="18" VerticalAlignment="Center" />
+          <Border Grid.Row="1" Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                  BorderThickness="1" CornerRadius="14" Padding="9,7,8,7"
+                  BoxShadow="0 10 30 0 #33000000">
+            <StackPanel Spacing="0">
+              <Border IsVisible="{Binding HasKeyChangeNotice}" Background="{DynamicResource RaisedBrush}"
+                      BorderBrush="{DynamicResource DangerBrush}" BorderThickness="1" CornerRadius="9"
+                      Padding="9,6" Margin="0,0,0,5">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{Binding KeyChangeNotice}" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap"
+                             VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                  <Button Grid.Column="1" Classes="secondary" Content="Geräte bestätigen"
+                          Command="{Binding ConfirmKeyChangeCommand}" FontSize="{DynamicResource FontSizeCaption}" VerticalAlignment="Center"
+                          loc:AppLocalization.Translate="True" />
+                </Grid>
+              </Border>
+              <Border IsVisible="{Binding IsReplying}" Background="{DynamicResource RaisedBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9"
+                      Padding="9,6" Margin="0,0,0,5">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Path Data="{StaticResource IconMessageSquare}" Stroke="{DynamicResource AccentTextBrush}"
+                        StrokeThickness="1.7" Stretch="Uniform" Width="14" Height="14"
+                        VerticalAlignment="Center" Margin="0,0,8,0" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="{Binding ReplyHeader}" FontSize="{DynamicResource FontSizeCaption}"
+                               FontWeight="SemiBold" Foreground="{DynamicResource AccentTextBrush}" />
+                    <TextBlock Text="{Binding ReplyPreview}" FontSize="{DynamicResource FontSizeCaption}"
+                               Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="tinyIcon" Command="{Binding CancelReplyCommand}"
+                          AutomationProperties.Name="Antwort verwerfen" ToolTip.Tip="Antwort verwerfen" loc:AppLocalization.Translate="True">
+                    <Path Data="{StaticResource IconX}" />
+                  </Button>
+                </Grid>
+              </Border>
+              <Border IsVisible="{Binding IsUploadingAttachment}" Background="{DynamicResource RaisedBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9"
+                      Padding="9,7" Margin="0,0,0,5">
+                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="5">
+                  <TextBlock Text="{Binding UploadStatusText}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Medium" />
+                  <TextBlock Grid.Column="1" Text="{Binding UploadProgress, StringFormat='{}{0:P0}'}" FontSize="{DynamicResource FontSizeCaption}"
+                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="1"
+                               Value="{Binding UploadProgress}" Height="4" />
+                </Grid>
+              </Border>
+              <ItemsControl ItemsSource="{Binding PendingAttachments}" IsVisible="{Binding HasPendingAttachment}"
+                            Margin="0,0,0,5">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="models:AttachmentViewModel">
+                    <Border Background="{DynamicResource AccentSoftBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                            BorderThickness="1" CornerRadius="9" Padding="9,6" Margin="0,0,0,4">
+                      <Grid ColumnDefinitions="Auto,*,Auto">
+                        <Path Data="{StaticResource IconPaperclip}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.7"
+                              Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="0">
+                          <TextBlock Text="{Binding FileName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding SizeLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                                     Foreground="{DynamicResource TextSecondaryBrush}" />
+                        </StackPanel>
+                        <Button Grid.Column="2" Classes="tinyIcon" Command="{Binding RemoveCommand}"
+                                AutomationProperties.Name="Anhang entfernen" ToolTip.Tip="Anhang entfernen" loc:AppLocalization.Translate="True">
+                          <Path Data="{StaticResource IconX}" />
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border IsVisible="{Binding IsEditing}" Background="{DynamicResource InsetBrush}" CornerRadius="9" Padding="10,6" Margin="0,0,0,5">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Path Data="{StaticResource IconPencil}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.7"
+                        Stretch="Uniform" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,7,0" />
+                  <TextBlock Grid.Column="1" Text="Nachricht bearbeiten" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                  <Button Grid.Column="2" Classes="tinyIcon" Command="{Binding CancelEditCommand}"
+                        AutomationProperties.Name="Bearbeiten abbrechen" ToolTip.Tip="Abbrechen" loc:AppLocalization.Translate="True">
+                    <Path Data="{StaticResource IconX}" />
+                  </Button>
+                </Grid>
+              </Border>
+              <Border x:Name="EmojiPickerPanel" IsVisible="{Binding IsEmojiPickerOpen}" Background="{DynamicResource InsetBrush}"
+                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="10"
+                      Padding="8" Margin="0,0,0,6">
+                <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6">
+                  <ListBox Classes="emojiCategories" ItemsSource="{Binding EmojiCategories}"
+                           SelectedItem="{Binding SelectedEmojiCategory}" SelectionMode="Single"
+                           Background="Transparent" BorderThickness="0" Padding="0">
+                    <ListBox.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                      <DataTemplate x:DataType="models:EmojiCategory">
+                        <TextBlock Text="{Binding Label}" FontSize="{DynamicResource FontSizeCaption}" />
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <Border Grid.Row="1" IsVisible="{Binding IsEmojiVariantPickerOpen}"
+                          Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                          BorderThickness="1" CornerRadius="8" Padding="6,4">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock Text="VARIANTEN" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center"
+                                 loc:AppLocalization.Translate="True" />
+                      <ItemsControl ItemsSource="{Binding EmojiVariants}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" Spacing="2" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Button Classes="emoji" Content="{Binding}" Click="OnEmojiVariantPicked" />
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                    </StackPanel>
+                  </Border>
+                  <ScrollViewer Grid.Row="2" Height="184"
+                                VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding SelectedEmojiCategory.Emojis}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel ItemSpacing="2" LineSpacing="2" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Button Classes="emoji" Click="OnEmojiPicked" Loaded="OnEmojiButtonLoaded">
+                            <Grid>
+                              <TextBlock Text="{Binding Emoji}" FontSize="19"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              <Path Data="{StaticResource IconTriangleCorner}"
+                                    Fill="{DynamicResource TextSecondaryBrush}" Width="8" Height="8"
+                                    Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                    Margin="0" IsVisible="{Binding HasVariants}" />
+                            </Grid>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </Grid>
+              </Border>
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                <Button Grid.Column="0" Classes="tinyIcon" Width="38" Height="40" Padding="0"
+                        Command="{Binding AttachFileCommand}" IsEnabled="{Binding !IsUploadingAttachment}"
+                        AutomationProperties.Name="Dateien anhängen"
+                        ToolTip.Tip="{Binding AttachButtonToolTip}" VerticalAlignment="Center"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center" loc:AppLocalization.Translate="True">
+                  <Path Data="{StaticResource IconPaperclip}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.7"
+                        Stretch="Uniform" Width="17" Height="17" />
+                </Button>
+                <Button Grid.Column="1" Classes="tinyIcon" Width="34" Height="40" Padding="0" Margin="2,0,0,0"
+                        Background="Transparent" BorderThickness="0"
+                        x:Name="EmojiToggleButton" Command="{Binding ToggleEmojiPickerCommand}"
+                        AutomationProperties.Name="Emoji einfügen" ToolTip.Tip="Emoji einfügen"
+                        VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        loc:AppLocalization.Translate="True">
+                  <Path Data="{StaticResource IconSmile}" Stroke="{DynamicResource TextSecondaryBrush}" StrokeThickness="1.7"
+                        Stretch="Uniform" Width="18" Height="18" />
+                </Button>
+                <TextBox Grid.Column="2" x:Name="ComposerBox" Classes="composer" Text="{Binding MessageInput}"
+                         PlaceholderText="{Binding ComposerPlaceholder}" MaxLength="{Binding MessageMaxLength}"
+                         AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Center" />
+                <Button Grid.Column="3" Classes="primary" Width="40" Height="40" Padding="0"
+                        Command="{Binding SendMessageCommand}" AutomationProperties.Name="Nachricht senden" ToolTip.Tip="Senden"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Margin="7,0,0,0" loc:AppLocalization.Translate="True">
+                  <Viewbox Width="20" Height="20" Stretch="Uniform"
+                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Viewbox.RenderTransform>
+                      <TranslateTransform X="0.4" Y="0.4" />
+                    </Viewbox.RenderTransform>
+                    <Canvas Width="24" Height="24">
+                      <Path Data="{StaticResource IconSend}" Stroke="{DynamicResource OnAccentBrush}"
+                            StrokeThickness="2.0" Stretch="None" />
+                    </Canvas>
+                  </Viewbox>
+                </Button>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" Margin="4,3,4,0">
+                <TextBlock Text="Enter senden · Shift+Enter für neue Zeile" FontSize="{DynamicResource FontSizeCaption}"
+                           Foreground="{DynamicResource TextTertiaryBrush}" loc:AppLocalization.Translate="True" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" IsVisible="{Binding IsVoiceConnected}">
+                  <Path Data="{StaticResource IconMic}" Stroke="{DynamicResource VoiceBrush}" StrokeThickness="1.6"
+                        Stretch="Uniform" Width="10" Height="10" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding PttHint}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+                </StackPanel>
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- MEMBERS -->
+      <Border Grid.Column="2" Width="278" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+              BorderThickness="1,0,0,0" IsVisible="{Binding IsMemberPanelOpen}">
+        <Grid RowDefinitions="64,*">
+          <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+            <Grid Margin="18,0,12,0" ColumnDefinitions="*,Auto">
+              <StackPanel VerticalAlignment="Center" Spacing="1">
+                <TextBlock Text="MITGLIEDER" Classes="overline" loc:AppLocalization.Translate="True" />
+                <TextBlock Text="{Binding OnlineCountLabel, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" />
+              </StackPanel>
+              <Button Grid.Column="1" Classes="icon" Command="{Binding ToggleMembersCommand}"
+                      AutomationProperties.Name="Mitglieder ausblenden" ToolTip.Tip="Ausblenden"
+                      Width="30" Height="30" loc:AppLocalization.Translate="True">
+                <Path Data="{StaticResource IconPanelRight}" Width="15" Height="15" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <ScrollViewer x:Name="MemberScroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="10,12,10,10"
+                        Focusable="True" AutomationProperties.Name="Mitglieder und Kontakte" loc:AppLocalization.Translate="True">
+            <StackPanel Spacing="10">
+              <StackPanel IsVisible="{Binding HasVoiceMembers}" Spacing="4">
+                <TextBlock Text="{Binding VoiceSectionTitle}" Classes="overline" Margin="8,0,0,3"
+                           Foreground="{DynamicResource VoiceBrush}" />
+                <ItemsControl ItemsSource="{Binding VoiceMembers}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:MemberViewModel">
+                      <Border Classes="memberRow">
+                        <Border.ContextFlyout>
+                          <MenuFlyout>
+                            <MenuItem Header="Flüstern" Command="{Binding StartWhisperCommand}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Kontakt hinzufügen/entfernen" Command="{Binding ToggleContactCommand}" loc:AppLocalization.Translate="True" />
+                          </MenuFlyout>
+                        </Border.ContextFlyout>
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                          <controls:Avatar Width="32" Height="32" Size="32" DisplayName="{Binding DisplayName}"
+                                           Accent="{Binding Accent}" IsSpeaking="{Binding IsSpeaking}" />
+                          <StackPanel Grid.Column="1" Margin="9,0,4,0" VerticalAlignment="Center" Spacing="0">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                              <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                                         TextTrimming="CharacterEllipsis" MaxWidth="105" />
+                              <Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessBrush}"
+                                    StrokeThickness="2.4" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsVerified}"
+                                    ToolTip.Tip="Verifiziert" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconAlertTriangle}" Stroke="{DynamicResource WarningTextBrush}"
+                                    StrokeThickness="2" Stretch="Uniform" Width="10" Height="10"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsVerificationChanged}"
+                                    ToolTip.Tip="Sicherheitsnummer geändert" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconCrown}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.5" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsAdmin}" />
+                              <Path Data="{StaticResource IconShield}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.4" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsModerator}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding StatusLine}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource VoiceBrush}"
+                                       HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" MaxWidth="130"
+                                       IsVisible="{Binding !AwaitsAdmission}" />
+                            <!-- In a private room's call without being its member by the
+                                 owner's list: marked as in the room's member list. -->
+                            <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="6" Padding="6,1"
+                                    HorizontalAlignment="Left" IsVisible="{Binding AwaitsAdmission}"
+                                    ToolTip.Tip="Nicht aufgenommen: bekommt den Schlüssel des Gesprächs nicht, hört nichts und ist nicht zu hören" loc:AppLocalization.Translate="True">
+                              <TextBlock Text="NICHT AUFGENOMMEN" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                                         Foreground="{DynamicResource WarningTextBrush}" loc:AppLocalization.Translate="True" />
+                            </Border>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1" VerticalAlignment="Center">
+                            <Path Data="{StaticResource IconMicOff}" Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="1.6"
+                                  Stretch="Uniform" Width="12" Height="12" IsVisible="{Binding SelfMuted}" />
+                            <Path Data="{StaticResource IconHeadphoneOff}" Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="1.6"
+                                  Stretch="Uniform" Width="12" Height="12" IsVisible="{Binding SelfDeafened}" />
+                            <Path Data="{StaticResource IconKey}" Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.6"
+                                  Stretch="Uniform" Width="12" Height="12" IsVisible="{Binding VoiceKeyMissing}"
+                                  ToolTip.Tip="Kein Schlüssel: hört nichts und ist nicht zu hören" loc:AppLocalization.Translate="True" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="3" Classes="memberActions" Orientation="Horizontal" Spacing="0"
+                                      VerticalAlignment="Center">
+                            <Button Classes="tinyIcon" Command="{Binding StartWhisperCommand}" AutomationProperties.Name="Flüstern"
+                                        ToolTip.Tip="Flüstern" loc:AppLocalization.Translate="True">
+                              <Path Data="{StaticResource IconMessageSquare}" />
+                            </Button>
+                            <Button Classes="tinyIcon" IsVisible="{Binding IsInVoice}" AutomationProperties.Name="Lautstärke anpassen"
+                                        ToolTip.Tip="Lautstärke" loc:AppLocalization.Translate="True">
+                              <Button.Flyout>
+                                <Flyout Placement="Left">
+                                  <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+                                          BorderThickness="1" CornerRadius="10" Padding="12" Width="190">
+                                    <StackPanel Spacing="7">
+                                      <TextBlock Text="{Binding VolumeLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                                                 FontWeight="SemiBold" TextTrimming="CharacterEllipsis" loc:AppLocalization.Translate="True" />
+                                      <Slider Minimum="0" Maximum="1" Value="{Binding Volume}" />
+                                      <TextBlock Text="Individuelle Wiedergabelautstärke" FontSize="{DynamicResource FontSizeCaption}"
+                                                 Foreground="{DynamicResource TextTertiaryBrush}" loc:AppLocalization.Translate="True" />
+                                    </StackPanel>
+                                  </Border>
+                                </Flyout>
+                              </Button.Flyout>
+                              <Path Data="{StaticResource IconVolume2}" />
+                            </Button>
+                            <Button Classes="tinyIcon" Command="{Binding ToggleContactCommand}" AutomationProperties.Name="Kontaktstatus ändern"
+                                        ToolTip.Tip="Kontakt" loc:AppLocalization.Translate="True">
+                              <Grid Width="14" Height="14">
+                                <Path Data="{StaticResource IconStar}" IsVisible="{Binding !IsContact}" />
+                                <Path Data="{StaticResource IconStarOff}" IsVisible="{Binding IsContact}" />
+                              </Grid>
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="8,6" />
+              </StackPanel>
+
+              <StackPanel IsVisible="{Binding HasOnlineMembers}" Spacing="4">
+                <TextBlock Text="ONLINE" Classes="overline" Margin="8,0,0,3" loc:AppLocalization.Translate="True" />
+                <ItemsControl ItemsSource="{Binding OnlineMembers}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:MemberViewModel">
+                      <Border Classes="memberRow">
+                        <Border.ContextFlyout>
+                          <MenuFlyout>
+                            <MenuItem Header="Flüstern" Command="{Binding StartWhisperCommand}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Kontakt hinzufügen/entfernen" Command="{Binding ToggleContactCommand}" loc:AppLocalization.Translate="True" />
+                          </MenuFlyout>
+                        </Border.ContextFlyout>
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                          <controls:Avatar Width="32" Height="32" Size="32" DisplayName="{Binding DisplayName}"
+                                           Accent="{Binding Accent}" IsSpeaking="{Binding IsSpeaking}" />
+                          <StackPanel Grid.Column="1" Margin="9,0,4,0" VerticalAlignment="Center" Spacing="0">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                              <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                                         TextTrimming="CharacterEllipsis" MaxWidth="105" />
+                              <Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessBrush}"
+                                    StrokeThickness="2.4" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsVerified}"
+                                    ToolTip.Tip="Verifiziert" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconAlertTriangle}" Stroke="{DynamicResource WarningTextBrush}"
+                                    StrokeThickness="2" Stretch="Uniform" Width="10" Height="10"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsVerificationChanged}"
+                                    ToolTip.Tip="Sicherheitsnummer geändert" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconCrown}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.5" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsAdmin}" />
+                              <Path Data="{StaticResource IconShield}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.4" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsModerator}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding StatusLine}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                                       HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" MaxWidth="130" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="3" Classes="memberActions" Orientation="Horizontal" Spacing="0"
+                                      VerticalAlignment="Center">
+                            <Button Classes="tinyIcon" Command="{Binding StartWhisperCommand}" AutomationProperties.Name="Flüstern"
+                                        ToolTip.Tip="Flüstern" loc:AppLocalization.Translate="True">
+                              <Path Data="{StaticResource IconMessageSquare}" />
+                            </Button>
+                            <Button Classes="tinyIcon" IsVisible="{Binding IsInVoice}" AutomationProperties.Name="Lautstärke anpassen"
+                                        ToolTip.Tip="Lautstärke" loc:AppLocalization.Translate="True">
+                              <Button.Flyout>
+                                <Flyout Placement="Left">
+                                  <Border Background="{DynamicResource RaisedBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+                                          BorderThickness="1" CornerRadius="10" Padding="12" Width="190">
+                                    <StackPanel Spacing="7">
+                                      <TextBlock Text="{Binding VolumeLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                                                 FontWeight="SemiBold" TextTrimming="CharacterEllipsis" loc:AppLocalization.Translate="True" />
+                                      <Slider Minimum="0" Maximum="1" Value="{Binding Volume}" />
+                                      <TextBlock Text="Individuelle Wiedergabelautstärke" FontSize="{DynamicResource FontSizeCaption}"
+                                                 Foreground="{DynamicResource TextTertiaryBrush}" loc:AppLocalization.Translate="True" />
+                                    </StackPanel>
+                                  </Border>
+                                </Flyout>
+                              </Button.Flyout>
+                              <Path Data="{StaticResource IconVolume2}" />
+                            </Button>
+                            <Button Classes="tinyIcon" Command="{Binding ToggleContactCommand}" AutomationProperties.Name="Kontaktstatus ändern"
+                                        ToolTip.Tip="Kontakt" loc:AppLocalization.Translate="True">
+                              <Grid Width="14" Height="14">
+                                <Path Data="{StaticResource IconStar}" IsVisible="{Binding !IsContact}" />
+                                <Path Data="{StaticResource IconStarOff}" IsVisible="{Binding IsContact}" />
+                              </Grid>
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <StackPanel Spacing="4">
+                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="8,6" />
+                <TextBlock Text="KONTAKTE" Classes="overline" Margin="8,0,0,3"
+                           Foreground="{DynamicResource AccentTextBrush}" loc:AppLocalization.Translate="True" />
+                <Border IsVisible="{Binding !HasContacts}" Background="{DynamicResource SurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9"
+                        Padding="11,9" Margin="2,0">
+                  <TextBlock Text="Noch keine Kontakte. Nutze den Stern bei einem Mitglied."
+                             FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+                </Border>
+                <ItemsControl ItemsSource="{Binding Contacts}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:ContactItemViewModel">
+                      <Border Classes="memberRow">
+                        <Border.ContextFlyout>
+                          <MenuFlyout>
+                            <MenuItem Header="Flüstern" Command="{Binding WhisperCommand}" loc:AppLocalization.Translate="True" />
+                            <MenuItem Header="Kontakt entfernen" Command="{Binding RemoveCommand}" loc:AppLocalization.Translate="True" />
+                          </MenuFlyout>
+                        </Border.ContextFlyout>
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                          <controls:Avatar Width="32" Height="32" Size="32" DisplayName="{Binding DisplayName}"
+                                           Accent="{Binding Accent}" ShowStatus="{Binding IsOnline}" />
+                          <StackPanel Grid.Column="1" Margin="9,0,4,0" VerticalAlignment="Center" Spacing="0">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                              <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium"
+                                         TextTrimming="CharacterEllipsis" MaxWidth="110" />
+                              <Path Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessBrush}"
+                                    StrokeThickness="2.4" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsVerified}"
+                                    ToolTip.Tip="Verifiziert" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconAlertTriangle}" Stroke="{DynamicResource WarningTextBrush}"
+                                    StrokeThickness="2" Stretch="Uniform" Width="10" Height="10"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsVerificationChanged}"
+                                    ToolTip.Tip="Sicherheitsnummer geändert" loc:AppLocalization.Translate="True" />
+                              <Path Data="{StaticResource IconCrown}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.5" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsAdmin}" />
+                              <Path Data="{StaticResource IconShield}" Stroke="{DynamicResource AccentTextBrush}"
+                                    StrokeThickness="1.4" Stretch="Uniform" Width="9" Height="9"
+                                    VerticalAlignment="Center" IsVisible="{Binding IsModerator}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding StatusLine}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextTertiaryBrush}"
+                                       HorizontalAlignment="Left" TextTrimming="CharacterEllipsis" MaxWidth="135" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="0" VerticalAlignment="Center">
+                            <Button Classes="tinyIcon" Command="{Binding WhisperCommand}" AutomationProperties.Name="Flüstern"
+                                        ToolTip.Tip="Flüstern" loc:AppLocalization.Translate="True">
+                              <Path Data="{StaticResource IconMessageSquare}" />
+                            </Button>
+                            <Button Classes="tinyIcon" Command="{Binding RemoveCommand}" AutomationProperties.Name="Kontakt entfernen"
+                                        ToolTip.Tip="Kontakt entfernen" loc:AppLocalization.Translate="True">
+                              <Path Data="{StaticResource IconStarOff}" />
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+
+      <!-- TOAST -->
+      <Border Grid.Column="0" Grid.ColumnSpan="3" Classes="toast" HorizontalAlignment="Center"
+              VerticalAlignment="Bottom" Margin="0,0,0,118" IsVisible="{Binding ToastVisible}"
+              IsHitTestVisible="False" MaxWidth="520" AutomationProperties.LiveSetting="Polite">
+        <Grid ColumnDefinitions="Auto,*">
+          <Path Data="{StaticResource IconAlertTriangle}" Stroke="{DynamicResource AccentTextBrush}" StrokeThickness="1.7"
+                StrokeLineCap="Round" StrokeJoin="Round" Stretch="Uniform" Width="15" Height="15"
+                VerticalAlignment="Center" Margin="0,0,10,0"
+                IsVisible="{Binding IsToastError}" />
+          <Path Grid.Column="0" Data="{StaticResource IconCheck}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7"
+                Stretch="Uniform" Width="15" Height="15" VerticalAlignment="Center" Margin="0,0,10,0"
+                IsVisible="{Binding !IsToastError}" />
+          <TextBlock Grid.Column="1" Text="{Binding ToastMessage}" FontSize="{DynamicResource FontSizeFootnote}" VerticalAlignment="Center"
+                     TextWrapping="Wrap" MaxWidth="450" />
+        </Grid>
+      </Border>
+    </Grid>
+    <!-- Dialogs open here, over the window (Controls/DialogLayer.cs). -->
+    <controls:DialogLayer x:Name="DialogLayer" />
+  </Panel>
+</Window>

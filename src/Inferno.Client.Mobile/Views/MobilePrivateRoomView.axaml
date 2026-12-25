@@ -1,0 +1,84 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             x:Class="Inferno.Client.Mobile.Views.MobilePrivateRoomView"
+             x:DataType="vm:PrivateRoomViewModel"
+             Background="{DynamicResource CanvasBrush}">
+  <!-- Create a private room or join one with its code. The same texts as the desktop dialog. -->
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="mobileHeader">
+      <Grid Margin="4,6,16,6" ColumnDefinitions="Auto,*" ColumnSpacing="2">
+        <Button Classes="icon" Width="44" Height="44" Command="{Binding CloseCommand}"
+                AutomationProperties.Name="Zurück" loc:AppLocalization.Translate="True">
+          <Path Data="{StaticResource IconChevronLeft}" Width="22" Height="22" />
+        </Button>
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="Privater Raum" Classes="subtitle trim" FontWeight="SemiBold" loc:AppLocalization.Translate="True" />
+          <TextBlock Text="Erstellen oder mit Code beitreten" Classes="footnote secondary trim"
+                     loc:AppLocalization.Translate="True" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Margin="16,16,16,28" Spacing="16">
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="NEUEN RAUM ERSTELLEN" Classes="overline" loc:AppLocalization.Translate="True" />
+            <StackPanel Spacing="5">
+              <TextBlock Text="Name" Classes="caption secondary" loc:AppLocalization.Translate="True" />
+              <TextBox Text="{Binding RoomName}" PlaceholderText="z. B. Raid Night" MaxLength="{Binding RoomNameMaxLength}"
+                       loc:AppLocalization.Translate="True" />
+            </StackPanel>
+            <StackPanel Spacing="5">
+              <TextBlock Text="Thema" Classes="caption secondary" loc:AppLocalization.Translate="True" />
+              <TextBox Text="{Binding RoomTopic}" PlaceholderText="Optional" MaxLength="{Binding RoomTopicMaxLength}"
+                       loc:AppLocalization.Translate="True" />
+            </StackPanel>
+            <Button Classes="primary" Content="Privaten Raum erstellen" Command="{Binding CreateCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+
+            <Border Classes="banner warning enter" IsVisible="{Binding HasCreatedCode}" Padding="14,12">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Raumcode · jetzt teilen" Classes="caption strong" loc:AppLocalization.Translate="True" />
+                <SelectableTextBlock Text="{Binding CreatedCode}" Classes="codeLarge wrap"
+                                     Foreground="{DynamicResource AccentTextBrush}" />
+                <TextBlock Text="Nur jetzt sichtbar: Inferno speichert den Code nirgends." Classes="caption wrap"
+                           loc:AppLocalization.Translate="True" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,4,0,0">
+                  <Button Classes="secondary" Content="Code kopieren" Command="{Binding CopyCodeCommand}"
+                          HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+                  <Button Grid.Column="1" Classes="secondary" Content="Raum öffnen" Command="{Binding OpenCreatedRoomCommand}"
+                          HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="RAUMCODE EINGEBEN" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Tritt einem privaten Raum bei. Der Raum erscheint danach in deiner Chatliste."
+                       Classes="footnote secondary wrap" loc:AppLocalization.Translate="True" />
+            <TextBox x:Name="JoinCodeBox" Classes="code" Text="{Binding JoinCodeInput}"
+                     PlaceholderText="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+            <Button Classes="secondary" Content="Raum beitreten" Command="{Binding JoinCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="banner danger enter" IsVisible="{Binding HasError}">
+          <TextBlock Text="{Binding ErrorMessage, Converter={StaticResource Localize}}" Classes="footnote wrap" />
+        </Border>
+        <Border Classes="banner success enter" IsVisible="{Binding HasStatus}">
+          <TextBlock Text="{Binding StatusMessage, Converter={StaticResource Localize}}" Classes="footnote wrap" />
+        </Border>
+
+        <TextBlock Text="Ein Raumcode ist wie ein Schlüssel. Teile ihn nur mit deiner Crew."
+                   Classes="caption tertiary wrap" TextAlignment="Center" loc:AppLocalization.Translate="True" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

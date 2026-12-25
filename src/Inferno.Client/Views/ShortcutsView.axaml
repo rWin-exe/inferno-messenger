@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             x:Class="Inferno.Client.Views.ShortcutsView">
+  <!-- F1: every keyboard shortcut of the main window. On a Mac the names
+       read ⌘, ⌥ and ⇧ (AppLocalization.Translate). -->
+  <Grid RowDefinitions="Auto,*">
+    <Grid ColumnDefinitions="*,Auto" Margin="24,20,16,8">
+      <StackPanel Spacing="2">
+        <TextBlock Text="Tastenkürzel" Classes="title" loc:AppLocalization.Translate="True" />
+        <TextBlock Text="Alles Wichtige, ohne die Maus anzufassen." Classes="footnote secondary" loc:AppLocalization.Translate="True" />
+      </StackPanel>
+      <Button Grid.Column="1" Classes="icon" Click="OnCloseClicked" VerticalAlignment="Top"
+              AutomationProperties.Name="Schließen (Esc)" ToolTip.Tip="Schließen (Esc)" loc:AppLocalization.Translate="True">
+        <Path Data="{StaticResource IconX}" Width="16" Height="16" />
+      </Button>
+    </Grid>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="24,0,24,24">
+        <TextBlock Text="Springen" Classes="overline" Margin="0,10,0,2" loc:AppLocalization.Translate="True" />
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+K" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Zu Raum oder Person springen" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+Alt+↑" loc:AppLocalization.Translate="True" /></Border>
+              <Border Classes="keycap"><TextBlock Text="Strg+Alt+↓" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Vorheriger oder nächster Raum" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+Shift+U" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Nächster ungelesener Raum" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="F6" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Zwischen Seitenleiste, Verlauf, Mitgliedern und Eingabe wechseln" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <TextBlock Text="Nachrichten" Classes="overline" Margin="0,10,0,2" loc:AppLocalization.Translate="True" />
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Enter" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Senden" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Shift+Enter" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Neue Zeile" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Esc" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Antworten oder Bearbeiten abbrechen" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+V" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Bild aus der Zwischenablage anhängen" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+F" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Nachrichten durchsuchen" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+Shift+R" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Alles als gelesen markieren" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <TextBlock Text="Voice" Classes="overline" Margin="0,10,0,2" loc:AppLocalization.Translate="True" />
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+Shift+J" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Voice beitreten oder verlassen" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+Shift+M" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Mikrofon stummschalten" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+Shift+D" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Ton aus" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+Shift+S" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Bildschirm teilen" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <TextBlock Text="App" Classes="overline" Margin="0,10,0,2" loc:AppLocalization.Translate="True" />
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="Strg+," loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Einstellungen öffnen" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+        <Grid ColumnDefinitions="200,*" ColumnSpacing="16" Margin="0,3">
+          <WrapPanel ItemSpacing="6" LineSpacing="4" VerticalAlignment="Center">
+              <Border Classes="keycap"><TextBlock Text="F1" loc:AppLocalization.Translate="True" /></Border>
+          </WrapPanel>
+          <TextBlock Grid.Column="1" Text="Diese Übersicht" Classes="body wrap" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        </Grid>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

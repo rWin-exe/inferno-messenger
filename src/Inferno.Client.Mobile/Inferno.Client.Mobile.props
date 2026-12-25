@@ -1,0 +1,156 @@
+<!--
+  Shared part of the Android and iOS clients. Both heads import this file;
+  it is not a project of its own.
+
+  - The mobile UI (views, styles, App, root view, mobile view model) lives in
+    this folder once and is compiled into each head. Platform differences go
+    through Inferno.Client.Mobile.MobilePlatform, which each head implements
+    in Platform/MobilePlatform.cs.
+  - View models and services that the desktop client also uses are linked
+    from src/Inferno.Client.
+  - Platform services (notifications, clipboard, screen capture, push-to-talk,
+    downloads, passkeys) stay in the heads under the same class names in
+    Inferno.Client.Services.
+-->
+<Project>
+  <PropertyGroup>
+    <AssemblyName>Inferno.Client</AssemblyName>
+    <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <TrimMode>partial</TrimMode>
+    <InfernoClientDir>$(MSBuildThisFileDirectory)../Inferno.Client/</InfernoClientDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)../Inferno.Shared/Inferno.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent2" Version="12.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Concentus" Version="2.2.3" />
+    <PackageReference Include="QRCoder" Version="1.6.0" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="SoundFlow" Version="1.4.2" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Serilog" Version="4.4.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Mobile UI shared by both heads. -->
+  <ItemGroup>
+    <AvaloniaXaml Include="$(MSBuildThisFileDirectory)**/*.axaml"
+                  Exclude="$(MSBuildThisFileDirectory)bin/**;$(MSBuildThisFileDirectory)obj/**"
+                  Link="%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)**/*.cs"
+             Exclude="$(MSBuildThisFileDirectory)bin/**;$(MSBuildThisFileDirectory)obj/**"
+             Link="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Desktop client files the mobile heads reuse. -->
+  <ItemGroup>
+    <AvaloniaXaml Include="$(InfernoClientDir)Controls/Avatar.axaml" Link="Controls/Avatar.axaml" />
+    <AvaloniaResource Include="$(InfernoClientDir)Styles/Tokens.axaml" Link="Styles/Tokens.axaml" />
+    <AvaloniaResource Include="$(InfernoClientDir)Styles/Icons.axaml" Link="Styles/Icons.axaml" />
+    <AvaloniaResource Include="$(InfernoClientDir)Styles/Typography.axaml" Link="Styles/Typography.axaml" />
+    <AvaloniaResource Include="$(InfernoClientDir)Styles/Controls.axaml" Link="Styles/Controls.axaml" />
+    <AvaloniaResource Include="$(InfernoClientDir)Styles/Components.axaml" Link="Styles/Components.axaml" />
+    <AvaloniaResource Include="$(InfernoClientDir)Assets/emoji-test.txt" Link="Assets/emoji-test.txt" />
+    <AvaloniaResource Include="$(InfernoClientDir)Assets/inferno-96.png" Link="Assets/inferno-96.png" />
+    <AvaloniaResource Include="$(InfernoClientDir)Assets/inferno.png" Link="Assets/inferno.png" />
+    <AvaloniaResource Include="$(InfernoClientDir)Assets/NotoColorEmoji.ttf" Link="Assets/NotoColorEmoji.ttf" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(InfernoClientDir)Localization/*.cs" Link="Shared/Localization/%(Filename)%(Extension)" />
+    <Compile Include="$(InfernoClientDir)Converters/*.cs" Link="Shared/Converters/%(Filename)%(Extension)" />
+    <Compile Include="$(InfernoClientDir)Controls/Avatar.axaml.cs" Link="Controls/Avatar.axaml.cs" />
+    <Compile Include="$(InfernoClientDir)Controls/QrCodeView.cs" Link="Controls/QrCodeView.cs" />
+    <Compile Include="$(InfernoClientDir)Services/SafetyNumberCode.cs" Link="Shared/Services/SafetyNumberCode.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ConnectionCost.cs" Link="Shared/Services/ConnectionCost.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ImageThumbnailService.cs" Link="Shared/Services/ImageThumbnailService.cs" />
+    <Compile Include="$(InfernoClientDir)Models/*.cs" Link="Shared/Models/%(Filename)%(Extension)" />
+    <Compile Include="$(InfernoClientDir)Services/AppPaths.cs" Link="Shared/Services/AppPaths.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ClientProfile.cs" Link="Shared/Services/ClientProfile.cs" />
+    <Compile Include="$(InfernoClientDir)Services/AudioDeviceService.cs" Link="Shared/Services/AudioDeviceService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/AppSession.cs" Link="Shared/Services/AppSession.cs" />
+    <Compile Include="$(InfernoClientDir)Services/AppSettings.cs" Link="Shared/Services/AppSettings.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ClientLog.cs" Link="Shared/Services/ClientLog.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ClientNonce.cs" Link="Shared/Services/ClientNonce.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ConversationState.cs" Link="Shared/Services/ConversationState.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.cs" Link="Shared/Services/E2eeService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.AccountIdentity.cs" Link="Shared/Services/E2eeService.AccountIdentity.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.DevicePairing.cs" Link="Shared/Services/E2eeService.DevicePairing.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.SenderKeys.cs" Link="Shared/Services/E2eeService.SenderKeys.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.Disappearing.cs" Link="Shared/Services/E2eeService.Disappearing.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.ReceiveKeys.cs" Link="Shared/Services/E2eeService.ReceiveKeys.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.RoomMembers.cs" Link="Shared/Services/E2eeService.RoomMembers.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.SendKeys.cs" Link="Shared/Services/E2eeService.SendKeys.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.Vault.cs" Link="Shared/Services/E2eeService.Vault.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.Verification.cs" Link="Shared/Services/E2eeService.Verification.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.TrustSync.cs" Link="Shared/Services/E2eeService.TrustSync.cs" />
+    <Compile Include="$(InfernoClientDir)Services/VerificationDocument.cs" Link="Shared/Services/VerificationDocument.cs" />
+    <Compile Include="$(InfernoClientDir)Services/E2eeService.RecoverySync.cs" Link="Shared/Services/E2eeService.RecoverySync.cs" />
+    <Compile Include="$(InfernoClientDir)Services/RecoveryDocument.cs" Link="Shared/Services/RecoveryDocument.cs" />
+    <Compile Include="$(InfernoClientDir)Services/EncryptedMessageLedger.cs" Link="Shared/Services/EncryptedMessageLedger.cs" />
+    <Compile Include="$(InfernoClientDir)Services/DeviceKeyLedger.cs" Link="Shared/Services/DeviceKeyLedger.cs" />
+    <Compile Include="$(InfernoClientDir)Services/DeviceNaming.cs" Link="Shared/Services/DeviceNaming.cs" />
+    <Compile Include="$(InfernoClientDir)Services/KeyStoreProblem.cs" Link="Shared/Services/KeyStoreProblem.cs" />
+    <Compile Include="$(InfernoClientDir)Services/Keychain/*.cs" Link="Shared/Services/Keychain/%(Filename)%(Extension)" />
+    <Compile Include="$(InfernoClientDir)Services/EmojiCatalog.cs" Link="Shared/Services/EmojiCatalog.cs" />
+    <Compile Include="$(InfernoClientDir)Services/MicMonitorProvider.cs" Link="Shared/Services/MicMonitorProvider.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ErrorMessages.cs" Link="Shared/Services/ErrorMessages.cs" />
+    <Compile Include="$(InfernoClientDir)Services/InfernoApiClient.cs" Link="Shared/Services/InfernoApiClient.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ResponseLimits.cs" Link="Shared/Services/ResponseLimits.cs" />
+    <Compile Include="$(InfernoClientDir)Services/LatestFrameUploader.cs" Link="Shared/Services/LatestFrameUploader.cs" />
+    <Compile Include="$(InfernoClientDir)Services/TextFiles.cs" Link="Shared/Services/TextFiles.cs" />
+    <Compile Include="$(InfernoClientDir)Services/PersistedSession.cs" Link="Shared/Services/PersistedSession.cs" />
+    <Compile Include="$(InfernoClientDir)Services/RealtimeClient.cs" Link="Shared/Services/RealtimeClient.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ServerTrust.cs" Link="Shared/Services/ServerTrust.cs" />
+    <Compile Include="$(InfernoClientDir)Services/InviteLink.cs" Link="Shared/Services/InviteLink.cs" />
+    <Compile Include="$(InfernoClientDir)Services/InviteLinkRouter.cs" Link="Shared/Services/InviteLinkRouter.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ConversationSearch.cs" Link="Shared/Services/ConversationSearch.cs" />
+    <Compile Include="$(InfernoClientDir)Services/TrustedCertificateTracker.cs" Link="Shared/Services/TrustedCertificateTracker.cs" />
+    <Compile Include="$(InfernoClientDir)Services/SessionStore.cs" Link="Shared/Services/SessionStore.cs" />
+    <Compile Include="$(InfernoClientDir)Services/StoredSessionGate.cs" Link="Shared/Services/StoredSessionGate.cs" />
+    <Compile Include="$(InfernoClientDir)Services/SettingsStore.cs" Link="Shared/Services/SettingsStore.cs" />
+    <Compile Include="$(InfernoClientDir)Services/VoiceE2eeManager.cs" Link="Shared/Services/VoiceE2eeManager.cs" />
+    <Compile Include="$(InfernoClientDir)Services/VoiceEnvelopeStore.cs" Link="Shared/Services/VoiceEnvelopeStore.cs" />
+    <Compile Include="$(InfernoClientDir)Services/VoiceMixerProvider.cs" Link="Shared/Services/VoiceMixerProvider.cs" />
+    <Compile Include="$(InfernoClientDir)Services/VoiceMetrics.cs" Link="Shared/Services/VoiceMetrics.cs" />
+    <Compile Include="$(InfernoClientDir)Services/VoiceServiceException.cs" Link="Shared/Services/VoiceServiceException.cs" />
+    <Compile Include="$(InfernoClientDir)Services/AudioWatchdog.cs" Link="Shared/Services/AudioWatchdog.cs" />
+    <Compile Include="$(InfernoClientDir)Services/VoiceService.cs" Link="Shared/Services/VoiceService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/VoiceDatagramSocket.cs" Link="Shared/Services/VoiceDatagramSocket.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ThemeService.cs" Link="Shared/Services/ThemeService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/SafeImageDecoder.cs" Link="Shared/Services/SafeImageDecoder.cs" />
+    <Compile Include="$(InfernoClientDir)Services/AudioSelfTestService.cs" Link="Shared/Services/AudioSelfTestService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/AudioLatencyAnalyzer.cs" Link="Shared/Services/AudioLatencyAnalyzer.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ViewModelBase.cs" Link="Shared/ViewModels/ViewModelBase.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/LoginViewModel.cs" Link="Shared/ViewModels/LoginViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.cs" Link="Shared/ViewModels/ShellViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.AccountIdentity.cs" Link="Shared/ViewModels/ShellViewModel.AccountIdentity.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.RoomMembers.cs" Link="Shared/ViewModels/ShellViewModel.RoomMembers.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.Notifications.cs" Link="Shared/ViewModels/ShellViewModel.Notifications.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.Disappearing.cs" Link="Shared/ViewModels/ShellViewModel.Disappearing.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.SearchNavigation.cs" Link="Shared/ViewModels/ShellViewModel.SearchNavigation.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.Voice.cs" Link="Shared/ViewModels/ShellViewModel.Voice.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.Whispers.cs" Link="Shared/ViewModels/ShellViewModel.Whispers.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.Security.cs" Link="Shared/ViewModels/ShellViewModel.Security.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.InviteLinks.cs" Link="Shared/ViewModels/ShellViewModel.InviteLinks.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ShellViewModel.Verification.cs" Link="Shared/ViewModels/ShellViewModel.Verification.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ScreenShareViewerViewModel.cs" Link="Shared/ViewModels/ScreenShareViewerViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/SettingsViewModel.cs" Link="Shared/ViewModels/SettingsViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/RecoveryKeyViewModel.cs" Link="Shared/ViewModels/RecoveryKeyViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/AccountRecoveryViewModel.cs" Link="Shared/ViewModels/AccountRecoveryViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/AdminViewModel.cs" Link="Shared/ViewModels/AdminViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ServerHealthViewModel.cs" Link="Shared/ViewModels/ServerHealthViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/SearchViewModel.cs" Link="Shared/ViewModels/SearchViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/PrivateRoomViewModel.cs" Link="Shared/ViewModels/PrivateRoomViewModel.cs" />
+    <Compile Include="$(InfernoClientDir)ViewModels/ManageRoomViewModel.cs" Link="Shared/ViewModels/ManageRoomViewModel.cs" />
+  </ItemGroup>
+</Project>

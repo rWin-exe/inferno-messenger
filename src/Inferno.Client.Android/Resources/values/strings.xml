@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">Inferno</string>
+  <string name="ptt_service_description">Push-to-talk with the Volume-Down key while you are in an Inferno voice room. Inferno only reads this key, and only while push-to-talk is on; it reads no screen content.</string>
+</resources>

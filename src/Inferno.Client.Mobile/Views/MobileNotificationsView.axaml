@@ -1,0 +1,70 @@
+<UserControl
+             xmlns:loc="using:Inferno.Client.Localization" xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             xmlns:models="using:Inferno.Client.Models"
+             x:Class="Inferno.Client.Mobile.Views.MobileNotificationsView"
+             x:DataType="vm:ShellViewModel"
+             Background="{DynamicResource CanvasBrush}">
+  <!-- Tab "Mitteilungen": messages from rooms and whispers that were not
+       on screen; a tap opens the conversation. -->
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Classes="mobileHeader">
+      <StackPanel Margin="16,10,16,10" Spacing="1">
+        <TextBlock Text="Mitteilungen" Classes="titleLarge" loc:AppLocalization.Translate="True" />
+        <TextBlock Text="Aus Räumen und Flüstern" Classes="footnote secondary trim" loc:AppLocalization.Translate="True" />
+      </StackPanel>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <ItemsControl ItemsSource="{Binding Notifications}" Margin="0,4,0,12">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:NotificationItemViewModel">
+            <StackPanel>
+              <Button Classes="chatRow" Command="{Binding OpenCommand}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                  <Border Width="42" Height="42" CornerRadius="21" Background="{DynamicResource AccentSoftBrush}"
+                          VerticalAlignment="Top">
+                    <TextBlock Text="{Binding Initials}" Classes="footnote" FontWeight="Bold"
+                               Foreground="{DynamicResource AccentTextBrush}"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="2">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding Sender}" Classes="body trim" FontWeight="SemiBold" MaxWidth="150" />
+                        <TextBlock Text="{Binding Conversation}" Classes="footnote tertiary trim" VerticalAlignment="Center"
+                                   MaxWidth="120" />
+                      </StackPanel>
+                      <TextBlock Grid.Column="1" Text="{Binding TimeLabel}" Classes="caption tertiary" />
+                    </Grid>
+                    <TextBlock Text="{Binding Body}" Classes="footnote secondary" TextWrapping="Wrap" MaxLines="3"
+                               TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Grid>
+              </Button>
+              <Button Classes="ghost" Content="Antworten" Command="{Binding ReplyCommand}" IsVisible="{Binding CanReply}"
+                      HorizontalAlignment="Right" Margin="0,-6,12,6" Padding="12,4" MinHeight="36"
+                      loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10" Margin="32,0"
+                IsVisible="{Binding !HasNotifications}">
+      <Path Data="{StaticResource IconBell}" Width="34" Height="34" Stretch="Uniform" HorizontalAlignment="Center"
+            Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="1.5" />
+      <TextBlock Text="Alles gelesen" Classes="subtitle" HorizontalAlignment="Center" loc:AppLocalization.Translate="True" />
+      <TextBlock Text="Neue Nachrichten aus Räumen und Flüstern, die du gerade nicht offen hast, landen hier."
+                 Classes="footnote secondary wrap" TextAlignment="Center" loc:AppLocalization.Translate="True" />
+    </StackPanel>
+
+    <Border Grid.Row="2" Padding="16,8" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1,0,0"
+            IsVisible="{Binding HasNotifications}">
+      <Button Classes="ghost" Content="Alle entfernen" Command="{Binding ClearNotificationsCommand}"
+              HorizontalAlignment="Stretch" MinHeight="44" loc:AppLocalization.Translate="True" />
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             xmlns:controls="using:Inferno.Client.Controls"
+             x:Class="Inferno.Client.Views.QuickSwitcherView"
+             x:DataType="vm:QuickSwitcherViewModel"
+             x:CompileBindings="True">
+  <UserControl.Styles>
+    <Style Selector="ListBox#ResultList ListBoxItem">
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="Margin" Value="0,1" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="ListBox#ResultList ListBoxItem Path">
+      <Setter Property="Stroke" Value="{DynamicResource TextTertiaryBrush}" />
+      <Setter Property="StrokeThickness" Value="1.8" />
+      <Setter Property="Stretch" Value="Uniform" />
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ListBox#ResultList ListBoxItem:selected Path">
+      <Setter Property="Stroke" Value="{DynamicResource AccentTextBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Grid Margin="16,14,16,10" ColumnDefinitions="Auto,*" ColumnSpacing="10">
+      <Path Data="{StaticResource IconSearch}" Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="2"
+            Stretch="Uniform" Width="18" Height="18" VerticalAlignment="Center" />
+      <TextBox Grid.Column="1" x:Name="QueryBox" Text="{Binding Query}" Classes="composer"
+               MinHeight="36" MaxHeight="36" AcceptsReturn="False" TextWrapping="NoWrap"
+               FontSize="{DynamicResource FontSizeSubtitle}"
+               PlaceholderText="Raum oder Person suchen …"
+               AutomationProperties.Name="Raum oder Person suchen"
+               controls:DialogLayer.FocusOnOpen="True" loc:AppLocalization.Translate="True" />
+    </Grid>
+
+    <Border Grid.Row="1" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0,1">
+      <Panel>
+        <ListBox x:Name="ResultList" ItemsSource="{Binding Results}" SelectedIndex="{Binding SelectedIndex}"
+                 Padding="8" Focusable="False" AutomationProperties.Name="Treffer" loc:AppLocalization.Translate="True">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:QuickSwitchItem">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Background="Transparent"
+                    Tapped="OnResultTapped">
+                <Panel Width="18" VerticalAlignment="Center">
+                  <Path Data="{StaticResource IconHash}" IsVisible="{Binding IsRoom}" />
+                  <Path Data="{StaticResource IconLock}" IsVisible="{Binding IsPrivateRoom}" />
+                  <Path Data="{StaticResource IconMessageSquare}" IsVisible="{Binding IsWhisper}" />
+                </Panel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Title}" Classes="strong trim" />
+                  <TextBlock Text="{Binding Subtitle}" Classes="footnote tertiary trim" VerticalAlignment="Center" />
+                </StackPanel>
+                <Border Grid.Column="2" Classes="badge" IsVisible="{Binding HasUnread}">
+                  <TextBlock Text="{Binding UnreadBadge}" />
+                </Border>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock Text="Nichts gefunden." Classes="secondary" IsVisible="{Binding !HasResults}"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,24"
+                   loc:AppLocalization.Translate="True" />
+      </Panel>
+    </Border>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16" Margin="16,10">
+      <TextBlock Text="↑↓ auswählen" Classes="caption tertiary" loc:AppLocalization.Translate="True" />
+      <TextBlock Text="Enter öffnen" Classes="caption tertiary" loc:AppLocalization.Translate="True" />
+      <TextBlock Text="Esc schließen" Classes="caption tertiary" loc:AppLocalization.Translate="True" />
+    </StackPanel>
+  </Grid>
+</UserControl>

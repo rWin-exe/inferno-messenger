@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Inferno.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Inferno.Shared/Inferno.Shared.csproj" />
+    <ProjectReference Include="../../src/Inferno.Server/Inferno.Server.csproj" />
+    <ProjectReference Include="../../src/Inferno.Client/Inferno.Client.csproj" />
+  </ItemGroup>
+
+  <!-- The mobile heads share this file as source; it has no platform code and is tested here. -->
+  <ItemGroup>
+    <Compile Include="../../src/Inferno.Client.Mobile/Services/QrImageDecoder.cs" Link="Mobile/QrImageDecoder.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/TestKeychain.cs" Link="TestKeychain.cs" />
+  </ItemGroup>
+</Project>

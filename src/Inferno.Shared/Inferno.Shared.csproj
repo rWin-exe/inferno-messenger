@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Inferno.Shared</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ML-KEM-768 for the hybrid key wrap of E2EE v2; .NET's own MLKem needs a platform that has it. -->
+    <PackageReference Include="BouncyCastle.Cryptography" Version="2.6.2" />
+  </ItemGroup>
+</Project>

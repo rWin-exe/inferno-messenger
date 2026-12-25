@@ -1,0 +1,15 @@
+**/bin
+**/obj
+**/data
+**/data-dev
+**/.git
+**/.vs
+**/.idea
+**/.vscode
+tests
+docs/screenshots
+publish
+*.log
+*.db
+*.db-shm
+*.db-wal

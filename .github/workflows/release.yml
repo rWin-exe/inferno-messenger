@@ -1,0 +1,196 @@
+name: release
+
+# Publishes the release for the version in Directory.Build.props, once per
+# version, and only for a commit on main whose build (ci.yml, "build")
+# passed. The release starts as a draft (a draft has no tag yet), every
+# artifact is attached to it without replacing one, and only when all of
+# them are there is it published, together with its tag on that commit.
+# A version that is already published is left alone.
+on:
+  workflow_run:
+    workflows: ["build"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.release.outputs.sha }}
+      skip: ${{ steps.release.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Draft the release
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Directory.Build.props | head -1)"
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+          if gh release view "$tag" > /dev/null 2>&1; then
+            if [ "$(gh release view "$tag" --json isDraft -q .isDraft)" != "true" ]; then
+              echo "Release $tag is published; nothing to do."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # A draft left by a run that failed: start over with a fresh one.
+            gh release delete "$tag" --yes
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+          bash scripts/ci/release-notes.sh "$version" > notes.md
+          options=(--draft --target "$SHA" --title "Inferno $version" --notes-file notes.md)
+          case "$version" in 0.*) options+=(--prerelease) ;; esac
+          gh release create "$tag" "${options[@]}"
+
+  desktop:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Publish and package
+        run: bash scripts/ci/release-desktop.sh "${{ needs.prepare.outputs.version }}"
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release upload "$TAG" dist/*
+
+  freebsd:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    uses: ./.github/workflows/freebsd.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+      release_tag: ${{ needs.prepare.outputs.tag }}
+
+  android:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      # The release key. From 1.0 on there is no APK without it: one signed
+      # with a throwaway key can never be updated by the next release
+      # (Android refuses updates across signing keys). Pre-releases (0.x,
+      # still in development) without it are signed with the runner's
+      # throwaway key, and their release notes say so.
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install Android workload
+        run: dotnet workload install android
+      - name: Install Android SDK platform
+        run: >
+          dotnet build src/Inferno.Client.Android/Inferno.Client.Android.csproj
+          -t:InstallAndroidDependencies -f net10.0-android
+          -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:JavaSdkDirectory="$JAVA_HOME"
+          -p:AcceptAndroidSdkLicenses=True
+      - name: Build APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          signing=()
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+            signing=(
+              -p:AndroidKeyStore=true
+              -p:AndroidSigningKeyStore="$RUNNER_TEMP/release.keystore"
+              -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS"
+              -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
+              -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD
+            )
+          else
+            case "$VERSION" in
+              0.*)
+                echo "::warning::No release key: this pre-release APK is signed with a throwaway key and cannot update another install."
+                echo "THROWAWAY_KEY=true" >> "$GITHUB_ENV"
+                ;;
+              *)
+                echo "::error::No ANDROID_KEYSTORE_BASE64 secret: from 1.0 on there is no APK without the release key."
+                exit 1
+                ;;
+            esac
+          fi
+          dotnet build src/Inferno.Client.Android/Inferno.Client.Android.csproj -c Release \
+            -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:JavaSdkDirectory="$JAVA_HOME" \
+            "${signing[@]}"
+      - name: Attach to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk="$(find src/Inferno.Client.Android/bin/Release -name '*-Signed.apk' -print -quit)"
+          test -n "$apk"
+          mkdir -p dist
+          cp "$apk" "dist/Inferno-Android-$VERSION.apk"
+          (cd dist && sha256sum "Inferno-Android-$VERSION.apk" > "Inferno-Android-$VERSION.apk.sha256")
+          gh release upload "$TAG" dist/*
+          if [ "${THROWAWAY_KEY:-}" = "true" ]; then
+            # Said where people download it: this APK updates no other install.
+            gh release view "$TAG" --json body -q .body > notes.md
+            printf '\n\n%s\n' "**Android:** Entwicklungs-Build, mit einem Wegwerfschlüssel signiert. Es lässt sich nicht über eine andere Installation aktualisieren: vorher die installierte App deinstallieren. Deine Geräte bestätigen dich danach neu, oder du nimmst den Wiederherstellungsschlüssel." >> notes.md
+            gh release edit "$TAG" --notes-file notes.md
+          fi
+
+  ios:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    uses: ./.github/workflows/ios.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+      release_tag: ${{ needs.prepare.outputs.tag }}
+
+  publish:
+    # Only with every artifact attached.
+    needs: [prepare, desktop, freebsd, android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"

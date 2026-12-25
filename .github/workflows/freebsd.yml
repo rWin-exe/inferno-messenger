@@ -1,0 +1,87 @@
+name: FreeBSD server
+
+# Builds the self-contained FreeBSD x64 server with the community runtime
+# packs (see scripts/build-freebsd.sh) and, given a release tag, attaches
+# Inferno-<version>-freebsd-x64-server.tar.gz and its .sha256 to that
+# release. release.yml calls it for every new release; a manual run can add
+# the archive to an existing release.
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit or tag to build
+        type: string
+        required: true
+      release_tag:
+        description: Release to attach the archive to
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Tag oder Commit, der gebaut wird (leer = dieser Branch)"
+        required: false
+        default: ""
+      release_tag:
+        description: "Release-Tag für den Upload (leer = nur Artifact)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  freebsd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      # The build scripts come from the workflow's own commit, the sources
+      # from the requested ref: an older tag may predate the scripts.
+      - uses: actions/checkout@v4
+        with:
+          path: tools
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+          path: source
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Publish and pack
+        id: pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' source/Directory.Build.props | head -1)"
+          bash tools/scripts/build-freebsd.sh "$version" "$PWD/source"
+          file source/bin/publish/freebsd-x64/server/Inferno.Server | grep -q FreeBSD
+          bash tools/scripts/package-freebsd.sh "$PWD/source" "$version" dist
+          (cd dist && for archive in *.tar.gz; do sha256sum "$archive" > "$archive.sha256"; done)
+          ls -lh dist
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        # Only without a release to attach to, and best effort: a full
+        # artifact storage must not stop the release upload.
+        if: inputs.release_tag == ''
+        continue-on-error: true
+        with:
+          name: inferno-freebsd-x64-server
+          path: dist/*
+          retention-days: 7
+      - name: Attach to release
+        if: inputs.release_tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+          VERSION: ${{ steps.pack.outputs.version }}
+        run: |
+          set -euo pipefail
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Release $TAG does not match the built version $VERSION."
+            exit 1
+          fi
+          gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY"

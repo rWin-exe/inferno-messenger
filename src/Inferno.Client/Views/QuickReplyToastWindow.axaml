@@ -1,0 +1,64 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:models="using:Inferno.Client.Models"
+        xmlns:controls="using:Inferno.Client.Controls"
+        x:Class="Inferno.Client.Views.QuickReplyToastWindow"
+        x:DataType="models:NotificationItemViewModel"
+        Width="390"
+        SizeToContent="Height"
+        WindowDecorations="None"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        ShowActivated="False"
+        WindowStartupLocation="Manual"
+        Background="{DynamicResource SurfaceBrush}"
+        xmlns:loc="using:Inferno.Client.Localization">
+  <Border Background="{DynamicResource SurfaceBrush}"
+          BorderBrush="{DynamicResource BorderStrongBrush}"
+          BorderThickness="1"
+          CornerRadius="0"
+          Padding="14">
+    <StackPanel Spacing="10">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+        <controls:Avatar Width="34" Height="34" Size="34"
+                         DisplayName="{Binding Sender}" Accent="{Binding Accent}" />
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <TextBlock Text="{Binding Sender}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Conversation}" FontSize="{DynamicResource FontSizeCaption}"
+                       Foreground="{DynamicResource TextTertiaryBrush}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <TextBlock Text="{Binding TimeLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                     Foreground="{DynamicResource TextTertiaryBrush}" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="tinyIcon" Width="24" Height="24"
+                Click="OnCloseClick" AutomationProperties.Name="Benachrichtigung schließen" loc:AppLocalization.Translate="True">
+          <Path Data="{StaticResource IconX}" Width="12" Height="12" />
+        </Button>
+      </Grid>
+
+      <TextBlock Text="{Binding Body}" FontSize="{DynamicResource FontSizeFootnote}"
+                 Foreground="{DynamicResource TextSecondaryBrush}"
+                 TextWrapping="Wrap" MaxHeight="64" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="7">
+        <TextBox x:Name="ReplyBox"
+                 PlaceholderText="Antworten …"
+                 Height="36" MinHeight="36" MaxHeight="36"
+                 KeyDown="OnReplyKeyDown"
+                 VerticalContentAlignment="Center"  loc:AppLocalization.Translate="True"/>
+        <Button x:Name="SendButton" Grid.Column="1" Classes="primary"
+                Content="Senden" Click="OnSendClick"
+                MinWidth="64" Padding="10,6"  loc:AppLocalization.Translate="True"/>
+      </Grid>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock x:Name="ErrorText" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource DangerBrush}"
+                   TextWrapping="Wrap" IsVisible="False" />
+        <Button Grid.Column="1" Classes="ghost" Content="Chat öffnen"
+                FontSize="{DynamicResource FontSizeCaption}" Padding="8,3" Click="OnOpenClick"  loc:AppLocalization.Translate="True"/>
+      </Grid>
+    </StackPanel>
+  </Border>
+</Window>

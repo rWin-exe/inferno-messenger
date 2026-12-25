@@ -1,0 +1,42 @@
+<!--
+  Compiles the shared mobile UI (src/Inferno.Client.Mobile) on Linux and
+  Windows, so XAML and compiled-binding errors in the Android/iOS views fail
+  the normal CI build in seconds instead of only in the Android job or the
+  iOS build on macOS. It also brings the shared mobile code under the code
+  style rules from Directory.Build.props.
+
+  The heads' platform services are replaced by the desktop implementations
+  (same class names in Inferno.Client.Services) and MobilePlatform by a stub.
+  Nothing here is shipped or run.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Inferno.Client.Mobile</RootNamespace>
+    <EnableDefaultAvaloniaItems>false</EnableDefaultAvaloniaItems>
+  </PropertyGroup>
+
+  <Import Project="../../src/Inferno.Client.Mobile/Inferno.Client.Mobile.props" />
+
+  <!-- The mobile shell's tests run against this compile (see that project). -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Inferno.Client.Mobile.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="SharpHook" Version="8.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="$(InfernoClientDir)Services/AttachmentDownloadService.cs" Link="Desktop/AttachmentDownloadService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ClipboardService.cs" Link="Desktop/ClipboardService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/DesktopNotificationService.cs" Link="Desktop/DesktopNotificationService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/GlobalPushToTalkService.cs" Link="Desktop/GlobalPushToTalkService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/PasskeyClientService.cs" Link="Desktop/PasskeyClientService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/ScreenCaptureService.cs" Link="Desktop/ScreenCaptureService.cs" />
+    <Compile Include="$(InfernoClientDir)Services/FfmpegLocator.cs" Link="Desktop/FfmpegLocator.cs" />
+    <Compile Include="$(InfernoClientDir)Services/WindowCaptureService.cs" Link="Desktop/WindowCaptureService.cs" />
+  </ItemGroup>
+</Project>

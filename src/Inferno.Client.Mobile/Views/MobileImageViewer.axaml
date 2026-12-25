@@ -1,0 +1,52 @@
+<UserControl
+             xmlns:loc="using:Inferno.Client.Localization" xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Inferno.Client.Mobile.Views.MobileImageViewer"
+             Background="{DynamicResource CanvasBrush}">
+  <Grid RowDefinitions="Auto,*,Auto">
+    <Border Classes="mobileHeader">
+      <Grid Margin="14,9" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+        <StackPanel Spacing="1" VerticalAlignment="Center">
+          <TextBlock x:Name="FileNameText" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold"
+                     TextTrimming="CharacterEllipsis" />
+          <TextBlock x:Name="FileSizeText" Classes="footnote secondary trim" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="icon" Click="OnCloseClick" AutomationProperties.Name="Bildvorschau schließen" loc:AppLocalization.Translate="True">
+          <Path Data="{StaticResource IconX}" Width="18" Height="18" />
+        </Button>
+      </Grid>
+    </Border>
+    <Border Grid.Row="1" Margin="10" Background="{DynamicResource InsetBrush}"
+            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+            CornerRadius="10" ClipToBounds="True">
+      <ScrollViewer x:Name="ImageScroll"
+                    HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    Background="Transparent">
+        <LayoutTransformControl x:Name="ZoomHost" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="1" ScaleY="1" />
+          </LayoutTransformControl.LayoutTransform>
+          <Image x:Name="PreviewImage" Stretch="None"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 PointerPressed="OnImagePointerPressed"
+                 PointerMoved="OnImagePointerMoved"
+                 PointerReleased="OnImagePointerReleased"
+                 PointerCaptureLost="OnImagePointerCaptureLost" />
+        </LayoutTransformControl>
+      </ScrollViewer>
+    </Border>
+    <Border Grid.Row="2" Padding="10,8" BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="6">
+        <Button Classes="smallAction" Content="−" Click="OnZoomOut" Width="38" Padding="0"  loc:AppLocalization.Translate="True"/>
+        <TextBlock x:Name="ZoomText" Grid.Column="1" Text="100 %" FontSize="{DynamicResource FontSizeCaption}"
+                   TextAlignment="Center" VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextSecondaryBrush}"  loc:AppLocalization.Translate="True"/>
+        <Button Grid.Column="2" Classes="smallAction" Content="+" Click="OnZoomIn" Width="38" Padding="0"  loc:AppLocalization.Translate="True"/>
+        <Button Grid.Column="3" Classes="smallAction" Content="1:1" Click="OnActualSize" Padding="8,4"  loc:AppLocalization.Translate="True"/>
+        <Button Grid.Column="4" Classes="secondary" Content="Einpassen" Click="OnFitToWindow" Padding="8,4"  loc:AppLocalization.Translate="True"/>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

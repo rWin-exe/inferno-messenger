@@ -1,0 +1,63 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! **Sicherheitslücken bitte nicht hier melden**,
+        sondern vertraulich, siehe [SECURITY.md](https://github.com/rWin-exe/inferno-messenger/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Steht in der App unter Einstellungen → Über, beim Server im Log beim Start. Bei einem eigenen Build den Commit angeben.
+      placeholder: "z. B. 0.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Betroffen
+      multiple: true
+      options:
+        - Server
+        - Desktop-Client
+        - Android-App
+        - iOS-App
+        - Website oder Dokumentation
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Betriebssystem
+      placeholder: "z. B. Windows 11, Ubuntu 24.04 (X11), macOS 15, Android 14"
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Was ist passiert?
+      description: Beschreibe den Fehler und, falls vorhanden, die Fehlermeldung.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Schritte zum Nachstellen
+      placeholder: |
+        1. …
+        2. …
+        3. …
+  - type: textarea
+    id: expected
+    attributes:
+      label: Was hast du erwartet?
+  - type: textarea
+    id: logs
+    attributes:
+      label: Protokoll
+      description: |
+        Desktop-Client: `logs/client-JJJJMMTT.log` im Konfigurationsverzeichnis (Linux `~/.config/Inferno`, Windows `%APPDATA%\Inferno`).
+        Server: `<DataDirectory>/logs`.
+        Bitte vorher Passwörter, Tokens, Einladungscodes und private Inhalte entfernen.
+      render: text

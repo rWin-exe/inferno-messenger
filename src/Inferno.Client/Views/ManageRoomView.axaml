@@ -1,0 +1,171 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Inferno.Client.Localization"
+        xmlns:vm="using:Inferno.Client.ViewModels"
+        xmlns:models="using:Inferno.Client.Models"
+        xmlns:controls="using:Inferno.Client.Controls"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="600" d:DesignHeight="680"
+        x:Class="Inferno.Client.Views.ManageRoomView"
+        x:DataType="vm:ManageRoomViewModel"
+        x:CompileBindings="True">
+  <UserControl.Styles>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="LetterSpacing" Value="1.2" />
+      <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+      <Setter Property="Margin" Value="0,0,0,8" />
+    </Style>
+    <Style Selector="Border.memberRow">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="11,8" />
+      <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="Button.smallAction">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="7" />
+      <Setter Property="Padding" Value="9,5" />
+      <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="86,*,74">
+    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+      <Grid Margin="26,0,20,0" ColumnDefinitions="Auto,*">
+        <Border Width="38" Height="38" CornerRadius="11" Background="{DynamicResource PrivateSoftBrush}"
+                VerticalAlignment="Center">
+          <Path Data="{StaticResource IconLock}" Stroke="{DynamicResource PrivateBrush}" StrokeThickness="1.7"
+                Stretch="Uniform" Width="17" Height="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center" Spacing="1">
+          <TextBlock Text="{Binding RoomName}" FontSize="{DynamicResource FontSizeSubtitle}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="Privater Raum · Mitglieder und Zugang" FontSize="{DynamicResource FontSizeCaption}"
+                     Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Margin="26,18" Spacing="16">
+        <StackPanel>
+          <TextBlock Text="MITGLIEDER" Classes="section" loc:AppLocalization.Translate="True" />
+          <ItemsControl ItemsSource="{Binding Members}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:ChannelMemberItemViewModel">
+                <Border Classes="memberRow">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                    <controls:Avatar Width="32" Height="32" Size="32" DisplayName="{Binding DisplayName}"
+                                     Accent="{Binding Accent}" ShowStatus="{Binding IsOnline}" />
+                    <StackPanel Grid.Column="1" Margin="9,0,6,0" VerticalAlignment="Center" Spacing="0">
+                      <StackPanel Orientation="Horizontal" Spacing="5">
+                        <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="Medium" />
+                        <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="6" Padding="6,1"
+                                IsVisible="{Binding IsOwner}">
+                          <TextBlock Text="BESITZER" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                                     Foreground="{DynamicResource AccentTextBrush}" loc:AppLocalization.Translate="True" />
+                        </Border>
+                        <Border Background="{DynamicResource WarningSoftBrush}" CornerRadius="6" Padding="6,1"
+                                IsVisible="{Binding AwaitsAdmission}"
+                                ToolTip.Tip="Ohne Raumcode im Raum: bekommt keine verschlüsselten Nachrichten, bis du aufnimmst." loc:AppLocalization.Translate="True">
+                          <TextBlock Text="NICHT AUFGENOMMEN" FontSize="{DynamicResource FontSizeCaption}" FontWeight="Bold"
+                                     Foreground="{DynamicResource WarningTextBrush}" loc:AppLocalization.Translate="True" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Username, StringFormat='@{0}'}" FontSize="{DynamicResource FontSizeCaption}"
+                                 Foreground="{DynamicResource TextSecondaryBrush}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="2" Text="{Binding JoinedLabel}" FontSize="{DynamicResource FontSizeCaption}"
+                               Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Button Grid.Column="3" Classes="smallAction" Content="Aufnehmen" Margin="0,0,6,0"
+                            Command="{Binding AdmitCommand}" IsVisible="{Binding AwaitsAdmission}" loc:AppLocalization.Translate="True" />
+                    <Button Grid.Column="4" Classes="smallAction" Content="Entfernen"
+                            Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}" loc:AppLocalization.Translate="True" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsOwner}">
+          <Border Height="1" Background="{DynamicResource BorderBrush}" />
+          <TextBlock Text="MITGLIEDER EINLADEN" Classes="section" loc:AppLocalization.Translate="True" />
+          <TextBlock Text="Füge einen Kontakt direkt hinzu. Der Kontakt erhält sofort Zugriff, ohne Raumcode."
+                     FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding HasInviteCandidates}">
+            <ComboBox ItemsSource="{Binding InviteCandidates}" SelectedItem="{Binding SelectedInviteCandidate}"
+                      PlaceholderText="Kontakt auswählen …" HorizontalAlignment="Stretch" MinHeight="34" loc:AppLocalization.Translate="True">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:RoomInviteCandidateViewModel">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <controls:Avatar Width="22" Height="22" Size="22" DisplayName="{Binding DisplayName}"
+                                     Accent="{Binding Accent}" ShowStatus="{Binding IsOnline}" />
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center" FontSize="{DynamicResource FontSizeFootnote}" />
+                  </StackPanel>
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="1" Classes="secondary" Content="Hinzufügen"
+                    Command="{Binding InviteMemberCommand}" loc:AppLocalization.Translate="True" />
+          </Grid>
+          <TextBlock Text="Keine weiteren Kontakte verfügbar. Teile stattdessen den Raumcode."
+                     IsVisible="{Binding !HasInviteCandidates}" FontSize="{DynamicResource FontSizeCaption}"
+                     Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+        </StackPanel>
+
+        <StackPanel Spacing="8" IsVisible="{Binding IsOwner}">
+          <Border Height="1" Background="{DynamicResource BorderBrush}" />
+          <TextBlock Text="ZUGANG" Classes="section" loc:AppLocalization.Translate="True" />
+          <TextBlock Text="Ein neuer Code macht den alten sofort ungültig. Mitglieder bleiben im Raum."
+                     FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" loc:AppLocalization.Translate="True" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="secondary" Content="Neuen Code erzeugen" Command="{Binding RotateCodeCommand}" loc:AppLocalization.Translate="True" />
+            <Button Classes="danger" Content="Raum löschen" Command="{Binding DeleteRoomCommand}" loc:AppLocalization.Translate="True" />
+          </StackPanel>
+          <Border IsVisible="{Binding HasNewCode}" Background="{DynamicResource WarningSoftBrush}"
+                  BorderBrush="{DynamicResource WarningBorderBrush}" BorderThickness="1" CornerRadius="9" Padding="12">
+            <StackPanel Spacing="6">
+              <TextBlock Text="Neuer Raumcode" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                         Foreground="{DynamicResource WarningTextBrush}" loc:AppLocalization.Translate="True" />
+              <SelectableTextBlock Text="{Binding NewJoinCode}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCodeLarge}"
+                                   TextWrapping="Wrap" Foreground="{DynamicResource AccentTextBrush}" />
+              <TextBlock Text="Nur jetzt sichtbar: Inferno speichert den Code nirgends." FontSize="{DynamicResource FontSizeCaption}"
+                         TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}" loc:AppLocalization.Translate="True" />
+              <Button Classes="smallAction" Content="Code kopieren" Command="{Binding CopyCodeCommand}"
+                      HorizontalAlignment="Left" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+
+        <Button Classes="danger" Content="Raum verlassen" Command="{Binding LeaveRoomCommand}"
+                IsVisible="{Binding CanLeave}" HorizontalAlignment="Left" loc:AppLocalization.Translate="True" />
+
+        <Border IsVisible="{Binding HasError}" Background="{DynamicResource DangerSoftBrush}"
+                BorderBrush="{DynamicResource DangerBorderBrush}" BorderThickness="1" CornerRadius="9" Padding="11">
+          <TextBlock Text="{Binding ErrorMessage, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeFootnote}" Foreground="{DynamicResource DangerTextBrush}"
+                     TextWrapping="Wrap" />
+        </Border>
+        <TextBlock Text="{Binding StatusMessage, Converter={StaticResource Localize}}" IsVisible="{Binding HasStatus}" FontSize="{DynamicResource FontSizeCaption}"
+                   Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+            Background="{DynamicResource SurfaceBrush}">
+      <Grid Margin="24,0" ColumnDefinitions="*,Auto">
+        <TextBlock Text="Nur Mitglieder sehen diesen Raum und seine Nachrichten." FontSize="{DynamicResource FontSizeCaption}"
+                   Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+        <Button Grid.Column="1" Classes="secondary" Content="Schließen" Command="{Binding CloseCommand}"
+                Width="110" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

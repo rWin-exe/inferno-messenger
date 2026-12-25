@@ -1,0 +1,107 @@
+<!--
+  Text styles. One class sets size, weight and spacing; colour classes can
+  be added on top:
+
+    caption     timestamps, meta, counters
+    footnote    descriptions, hints under a field
+    body        the default (no class needed)
+    subtitle    names in headers, titles of cards and sections
+    title       titles of dialogs and pages
+    titleLarge  big headings (welcome, empty rooms)
+    display     the one headline of a screen (login hero)
+    overline    small capital labels above a group ("MITGLIEDER")
+    code        keys, fingerprints, short codes
+    codeLarge   a code someone reads out or types in
+
+    secondary, tertiary, accent, success, warning, danger, voice, private
+    strong (semi-bold), wrap, trim
+
+  Sizes follow the type scale of ThemeService, so the "text size" setting
+  reaches every text that uses these classes.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Style Selector="TextBlock.caption, SelectableTextBlock.caption">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+  </Style>
+  <Style Selector="TextBlock.footnote, SelectableTextBlock.footnote">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeFootnote}" />
+  </Style>
+  <Style Selector="TextBlock.body, SelectableTextBlock.body">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeBody}" />
+  </Style>
+  <Style Selector="TextBlock.subtitle, SelectableTextBlock.subtitle">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeSubtitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.title, SelectableTextBlock.title">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitle}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="-0.2" />
+  </Style>
+  <Style Selector="TextBlock.titleLarge">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeTitleLarge}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-0.6" />
+  </Style>
+  <Style Selector="TextBlock.display">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeDisplay}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="LetterSpacing" Value="-1.2" />
+  </Style>
+  <Style Selector="TextBlock.overline">
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeCaption}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1.2" />
+    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.code, SelectableTextBlock.code">
+    <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeCode}" />
+  </Style>
+  <Style Selector="TextBox.code">
+    <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeCode}" />
+  </Style>
+  <Style Selector="TextBlock.codeLarge, SelectableTextBlock.codeLarge">
+    <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
+    <Setter Property="FontSize" Value="{DynamicResource FontSizeCodeLarge}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="LetterSpacing" Value="1" />
+  </Style>
+
+  <Style Selector="TextBlock.secondary, SelectableTextBlock.secondary">
+    <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.tertiary, SelectableTextBlock.tertiary">
+    <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+  </Style>
+  <Style Selector="TextBlock.accent, SelectableTextBlock.accent">
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.success">
+    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+  </Style>
+  <Style Selector="TextBlock.warning">
+    <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}" />
+  </Style>
+  <Style Selector="TextBlock.danger">
+    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+  </Style>
+  <Style Selector="TextBlock.voice">
+    <Setter Property="Foreground" Value="{DynamicResource VoiceBrush}" />
+  </Style>
+  <Style Selector="TextBlock.private">
+    <Setter Property="Foreground" Value="{DynamicResource PrivateBrush}" />
+  </Style>
+  <Style Selector="TextBlock.strong, SelectableTextBlock.strong">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.wrap, SelectableTextBlock.wrap">
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.trim">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
+</Styles>

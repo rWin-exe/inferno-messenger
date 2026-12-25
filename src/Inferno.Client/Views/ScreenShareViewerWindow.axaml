@@ -1,0 +1,43 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Inferno.Client.Localization"
+        xmlns:vm="using:Inferno.Client.ViewModels"
+        x:Class="Inferno.Client.Views.ScreenShareViewerWindow"
+        x:DataType="vm:ScreenShareViewerViewModel"
+        x:CompileBindings="True"
+        Title="Bildschirmfreigabe"
+        Width="1180" Height="760"
+        MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterOwner"
+        Background="#090A0D" loc:AppLocalization.Translate="True">
+  <Grid RowDefinitions="54,*">
+    <Border KeyboardNavigation.TabNavigation="Cycle"
+        Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="0,0,0,1">
+      <Grid Margin="18,0,12,0" ColumnDefinitions="*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+          <Border Width="26" Height="26" CornerRadius="7" Background="{DynamicResource SuccessSoftBrush}">
+            <Path Data="{StaticResource IconMonitor}" Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7"
+                  Stretch="Uniform" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel Spacing="0" VerticalAlignment="Center">
+            <TextBlock Text="Bildschirmfreigabe" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="{Binding Status, Converter={StaticResource Localize}}" FontSize="{DynamicResource FontSizeCaption}" Foreground="{DynamicResource TextSecondaryBrush}" />
+          </StackPanel>
+        </StackPanel>
+        <Button Grid.Column="1" Classes="secondary" Content="Schließen" Width="100" Height="32" Padding="12,4"
+                Click="OnCloseClick" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+      </Grid>
+    </Border>
+    <Grid Grid.Row="1">
+      <Image Source="{Binding Frame}" Stretch="Uniform" HorizontalAlignment="Stretch"
+             VerticalAlignment="Stretch" Margin="10" />
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                  IsVisible="{Binding !HasFrame}">
+        <Path Data="{StaticResource IconMonitor}" Stroke="{DynamicResource TextTertiaryBrush}" StrokeThickness="1.5"
+              Stretch="Uniform" Width="38" Height="38" HorizontalAlignment="Center" />
+        <TextBlock Text="Warte auf das erste Bild …" FontSize="{DynamicResource FontSizeFootnote}" Foreground="{DynamicResource TextSecondaryBrush}" loc:AppLocalization.Translate="True" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

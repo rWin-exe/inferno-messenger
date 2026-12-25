@@ -1,0 +1,106 @@
+name: build
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore Inferno.slnx
+      - name: Format check (whitespace)
+        run: dotnet format whitespace Inferno.slnx --verify-no-changes --verbosity minimal
+      - name: Dependency audit
+        # Informational listing; the blocking gate is NuGetAudit at restore,
+        # which fails on NU1901-NU1904 (see Directory.Build.props).
+        run: dotnet list Inferno.slnx package --vulnerable --include-transitive
+      - name: Localization check
+        run: python3 scripts/check-localization.py
+      - name: Build
+        run: dotnet build Inferno.slnx -c Release --no-restore
+      - name: Unit tests
+        run: dotnet test tests/Inferno.Tests/Inferno.Tests.csproj -c Release --no-build --no-restore
+      - name: Mobile shell tests
+        run: dotnet test tests/Inferno.Client.Mobile.Tests/Inferno.Client.Mobile.Tests.csproj -c Release --no-build --no-restore
+      - name: Install clamd
+        # The ClamAV tests start their own daemon with a one-line signature
+        # database; the packaged service and its signature updates are not used.
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends clamav-daemon
+          sudo systemctl stop clamav-daemon clamav-freshclam || true
+      - name: Secret Service test
+        # The libsecret binding against a GNOME Keyring of its own, in a
+        # D-Bus session of its own; the other tests use a keychain in memory.
+        run: |
+          sudo apt-get install -y -qq --no-install-recommends gnome-keyring dbus libsecret-1-0
+          dbus-run-session -- bash -c 'echo -n ci | gnome-keyring-daemon --unlock --components=secrets > /dev/null && INFERNO_TEST_SECRET_SERVICE=1 dotnet test tests/Inferno.Tests/Inferno.Tests.csproj -c Release --no-build --no-restore --filter "FullyQualifiedName~The_Secret_Service_Keeps_The_Key"'
+      - name: Integration tests
+        env:
+          INFERNO_REQUIRE_CLAMD: "1"
+        run: dotnet test tests/Inferno.IntegrationTests/Inferno.IntegrationTests.csproj -c Release --no-build --no-restore
+      - name: Publish server
+        run: dotnet publish src/Inferno.Server/Inferno.Server.csproj -c Release -o artifacts/server
+      - name: Publish client
+        run: dotnet publish src/Inferno.Client/Inferno.Client.csproj -c Release -o artifacts/client
+      - uses: actions/upload-artifact@v4
+        # Best effort: artifact storage being full must not fail the build/test gate.
+        continue-on-error: true
+        with:
+          name: inferno-linux
+          retention-days: 3
+          path: |
+            artifacts/server/**
+            artifacts/client/**
+
+  build-windows-client:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore Inferno.slnx
+      - name: Build client
+        run: dotnet build src/Inferno.Client/Inferno.Client.csproj -c Release --no-restore
+      - name: Test shared/server/client
+        run: dotnet test tests/Inferno.Tests/Inferno.Tests.csproj -c Release --no-restore
+      - name: Integration tests
+        # In-process server with SQLite, SignalR over WebSockets and UDP voice
+        # on loopback: checks temp paths, file permissions and sockets on
+        # Windows, not only on Linux.
+        run: dotnet test tests/Inferno.IntegrationTests/Inferno.IntegrationTests.csproj -c Release --no-restore
+
+  macos-keychain:
+    # The device keys sit in the login keychain on macOS (MacKeychainProtector);
+    # only a Mac can show that it keeps and returns them.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore tests/Inferno.Tests/Inferno.Tests.csproj
+      - name: Build tests
+        run: dotnet build tests/Inferno.Tests/Inferno.Tests.csproj -c Release --no-restore
+      - name: Keychain test
+        env:
+          INFERNO_TEST_MAC_KEYCHAIN: "1"
+        run: dotnet test tests/Inferno.Tests/Inferno.Tests.csproj -c Release --no-build --no-restore --filter "FullyQualifiedName~The_macOS_Keychain_Keeps_The_Key"

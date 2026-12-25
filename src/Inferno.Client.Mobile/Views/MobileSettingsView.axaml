@@ -1,0 +1,501 @@
+<UserControl
+             xmlns:loc="using:Inferno.Client.Localization" xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mobile="using:Inferno.Client.Mobile"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             xmlns:models="using:Inferno.Client.Models"
+             xmlns:controls="using:Inferno.Client.Controls"
+             x:Class="Inferno.Client.Mobile.Views.MobileSettingsView"
+             x:DataType="vm:SettingsViewModel"
+             Background="{DynamicResource CanvasBrush}">
+  <!--
+    The phone settings: a short list in groups; each entry opens its part
+    as a page of its own (MobileSettingsSectionPage), pushed onto the app's
+    NavigationPage. The parts are declared below (SectionParts) and moved
+    into their pages when first opened. Leaving the settings saves them
+    (ShellView).
+  -->
+  <Panel>
+    <Grid RowDefinitions="Auto,Auto,*">
+      <Border Classes="mobileHeader">
+        <Grid Margin="4,6,16,6" ColumnDefinitions="Auto,*" ColumnSpacing="2">
+          <Button Classes="icon" Width="44" Height="44" Click="OnCloseClicked"
+                  AutomationProperties.Name="Zurück" loc:AppLocalization.Translate="True">
+            <Path Data="{StaticResource IconChevronLeft}" Width="22" Height="22" />
+          </Button>
+          <TextBlock Grid.Column="1" Text="Einstellungen" Classes="subtitle" FontWeight="SemiBold" VerticalAlignment="Center"
+                     loc:AppLocalization.Translate="True" />
+        </Grid>
+      </Border>
+
+      <Border Grid.Row="1" Classes="banner danger" Margin="16,12,16,0" IsVisible="{Binding HasError}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Text="{Binding ErrorMessage}" Classes="footnote wrap" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Classes="icon" Command="{Binding DismissErrorCommand}"
+                  AutomationProperties.Name="Meldung schließen" loc:AppLocalization.Translate="True">
+            <Path Data="{StaticResource IconX}" Width="14" Height="14" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="16,12,16,28" Spacing="8">
+          <TextBlock Text="App" Classes="overline" Margin="4,8,0,0" loc:AppLocalization.Translate="True" />
+          <Border Classes="card" Padding="4">
+            <StackPanel>
+            <Button Classes="listRow" Tag="AppearancePart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconSparkles}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Darstellung" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            <Button Classes="listRow" Tag="AudioPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconHeadphones}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Audio und Voice" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            <Button Classes="listRow" Tag="NotificationsPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconBell}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Benachrichtigungen" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            <Button Classes="listRow" Tag="DownloadsPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconDownload}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Downloads" loc:AppLocalization.Translate="True" />
+                  <TextBlock Text="{Binding DownloadDirectoryDisplay}" Classes="footnote secondary trim" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="Sicherheit" Classes="overline" Margin="4,12,0,0" loc:AppLocalization.Translate="True" />
+          <Border Classes="card" Padding="4">
+            <StackPanel>
+            <Button Classes="listRow" Tag="EncryptionPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconLock}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Verschlüsselung und Identität" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            <Button Classes="listRow" Tag="DevicesPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconMonitor}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Geräte und Anmeldungen" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            <Button Classes="listRow" Tag="PasswordPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconKey}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Passwort" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            <Button Classes="listRow" Tag="TwoFactorPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconShieldCheck}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Zwei-Faktor-Anmeldung" loc:AppLocalization.Translate="True" />
+                  <TextBlock Text="{Binding TwoFactorStatusLabel}" Classes="footnote secondary trim" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            <Button Classes="listRow" Tag="PasskeysPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconShield}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Passkeys" loc:AppLocalization.Translate="True" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            </StackPanel>
+          </Border>
+
+          <TextBlock Text="Info" Classes="overline" Margin="4,12,0,0" loc:AppLocalization.Translate="True" />
+          <Border Classes="card" Padding="4">
+            <StackPanel>
+            <Button Classes="listRow" Tag="ConnectionPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconServer}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Verbindung" loc:AppLocalization.Translate="True" />
+                  <TextBlock Text="{Binding ServerAddress}" Classes="footnote secondary trim" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            <Button Classes="listRow" Tag="AboutPart" Click="OnSectionClicked">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                <Path Data="{StaticResource IconCircleHelp}" />
+                <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                  <TextBlock Text="Über Inferno" loc:AppLocalization.Translate="True" />
+                  <TextBlock Text="{Binding AppVersion}" Classes="footnote secondary trim" />
+                </StackPanel>
+                <Path Grid.Column="2" Data="{StaticResource IconChevronRight}" Classes="chevron" />
+              </Grid>
+            </Button>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+
+    <Panel x:Name="SectionParts" IsVisible="False">
+      <StackPanel x:Name="AudioPart" Spacing="14">
+        <StackPanel Spacing="9">
+          <TextBlock Text="Mikrofon" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+          <ComboBox ItemsSource="{Binding InputDevices}" SelectedItem="{Binding SelectedInputDevice}"
+                    HorizontalAlignment="Stretch" />
+          <Grid ColumnDefinitions="Auto,*">
+            <TextBlock Text="{Binding MicTestLabel}" Classes="footnote secondary trim" VerticalAlignment="Center" />
+            <ProgressBar Grid.Column="1" Classes="level" Value="{Binding MicLevel}" Height="5" Margin="10,0,0,0" VerticalAlignment="Center" />
+          </Grid>
+          <TextBlock Text="Sprich jetzt – der Pegel sollte bei deiner Stimme ausschlagen." Classes="footnote secondary trim" TextWrapping="Wrap"
+                     loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Ausgabe" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+          <ComboBox ItemsSource="{Binding OutputDevices}" SelectedItem="{Binding SelectedOutputDevice}"
+                    HorizontalAlignment="Stretch" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Eingangsverstärkung" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+            <TextBlock Grid.Column="1" Text="{Binding InputGainLabel}" FontSize="{DynamicResource FontSizeCaption}" />
+          </Grid>
+          <Slider Minimum="0.25" Maximum="3" Value="{Binding InputGain}" />
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding !UsePushToTalk}">
+            <TextBlock Text="Sprachschwelle" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+            <TextBlock Grid.Column="1" Text="{Binding VadThresholdLabel}" FontSize="{DynamicResource FontSizeCaption}" />
+          </Grid>
+          <Slider Minimum="0.002" Maximum="0.08" Value="{Binding VadThreshold}" IsVisible="{Binding !UsePushToTalk}" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Ausgangslautstärke" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+            <TextBlock Grid.Column="1" Text="{Binding OutputVolumeLabel}" FontSize="{DynamicResource FontSizeCaption}" />
+          </Grid>
+          <Slider Minimum="0" Maximum="1" Value="{Binding OutputVolume}" />
+          <CheckBox Content="Mikrofon lokal mithören" IsChecked="{Binding MonitorInput}"  loc:AppLocalization.Translate="True"/>
+          <Button Classes="secondary" Content="Audio-Latenz messen"
+                  Command="{Binding MeasureAudioLatencyCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="{Binding AudioLatencyStatus}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding AudioHint}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Spacing="9">
+          <CheckBox Content="Push-to-Talk verwenden" IsChecked="{Binding UsePushToTalk}"
+                    IsVisible="{x:Static mobile:MobilePlatform.SupportsGlobalPushToTalk}"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Auf Android wird die Lautstärke-leiser-Taste über den Bedienungshilfen-Dienst verwendet."
+                     IsVisible="{x:Static mobile:MobilePlatform.SupportsGlobalPushToTalk}"
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Gespräche sind immer Ende-zu-Ende-verschlüsselt." Classes="footnote secondary trim" TextWrapping="Wrap"
+                     loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="{Binding E2eeStatus}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="DevicesPart" Spacing="14">
+        <StackPanel Spacing="9">
+          <TextBlock Text="Alle Geräte und Programme, mit denen dein Konto angemeldet ist. Was du entfernst, wird sofort abgemeldet und bekommt keine verschlüsselten Nachrichten mehr."
+                     Classes="footnote secondary trim" TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Bestätige dieses Gerät zuerst mit einem deiner anderen Geräte. Erst dann kannst du hier Geräte entfernen."
+                     FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}"
+                     IsVisible="{Binding !IsOwnDeviceConfirmed}" loc:AppLocalization.Translate="True"/>
+          <ItemsControl ItemsSource="{Binding AccountDevices}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:AccountDeviceItemViewModel">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,3">
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FontSizeFootnote}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="Dieses Gerät" IsVisible="{Binding IsCurrent}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentTextBrush}" loc:AppLocalization.Translate="True"/>
+                    <TextBlock Text="{Binding StateText}" Classes="footnote secondary trim" TextWrapping="Wrap" IsVisible="{Binding !IsWarning}" />
+                    <TextBlock Text="{Binding StateText}" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" IsVisible="{Binding IsWarning}"
+                               Foreground="{DynamicResource WarningTextBrush}" />
+                  </StackPanel>
+                  <Button Grid.Column="1" Classes="smallAction" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}"
+                          IsVisible="{Binding CanRemove}" VerticalAlignment="Center"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding DevicesStatus}" Classes="footnote secondary trim" TextWrapping="Wrap"
+                     IsVisible="{Binding DevicesStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Text="Andere Geräte abmelden" FontWeight="SemiBold" Margin="0,6,0,0" loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Meldet alle anderen Geräte und Anmeldungen ab; dieses Gerät bleibt angemeldet. Dafür brauchst du dein Passwort."
+                     Classes="footnote secondary trim" TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+          <TextBox Text="{Binding SignOutPassword}" PasswordChar="●" PlaceholderText="Aktuelles Passwort"
+                   AutomationProperties.Name="Aktuelles Passwort zum Abmelden der anderen Geräte" loc:AppLocalization.Translate="True"/>
+          <Button Classes="secondary" Content="Andere Geräte abmelden" Command="{Binding SignOutOtherSessionsCommand}"
+                  HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+          <Expander Header="Gerät verloren?" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True">
+            <StackPanel Spacing="8">
+              <TextBlock Text="1. Entferne das verlorene Gerät oben aus der Liste. Es wird sofort abgemeldet, und du bekommst einen neuen Wiederherstellungsschlüssel."
+                         FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+              <Button Classes="smallAction" Content="Zur Liste" Command="{Binding ShowDevicesCommand}"
+                      HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+              <TextBlock Text="2. Ändere dein Passwort. Dann kann sich niemand mit dem alten wieder anmelden."
+                         FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+              <Button Classes="smallAction" Content="Passwort ändern" Command="{Binding ShowPasswordCommand}"
+                      HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+              <TextBlock Text="3. Alle Geräte verloren? Melde dich auf einem neuen Gerät an und gib dort deinen Wiederherstellungsschlüssel ein."
+                         FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+              <Button Classes="smallAction" Content="Schlüssel eingeben" Command="{Binding ShowRecoveryKeyCommand}"
+                      IsVisible="{Binding CanRecoverWithKey}" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+              <StackPanel Spacing="8" IsVisible="{Binding HoldsRecoveryKey}">
+                <TextBlock Text="4. Kann jemand anderes das Gerät benutzen? Erneuere die Konto-Identität: Dann bestätigt es nichts mehr für dein Konto. Deine Kontakte sehen eine neue Sicherheitsnummer, deine anderen Geräte bestätigst du neu. Dein Verlauf bleibt."
+                           FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+                <Button Classes="smallAction" Content="Erneuern …" Command="{Binding StartIdentityRenewalCommand}"
+                        IsVisible="{Binding !IsRenewingIdentity}" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+                <StackPanel Spacing="8" IsVisible="{Binding IsRenewingIdentity}">
+                  <TextBox Text="{Binding IdentityPassword}" PasswordChar="●" PlaceholderText="Aktuelles Passwort"
+                           AutomationProperties.Name="Aktuelles Passwort für die Konto-Identität" loc:AppLocalization.Translate="True"/>
+                  <TextBox Text="{Binding IdentityTwoFactorCode}" PlaceholderText="Code aus der App oder Notfall-Code"
+                           IsVisible="{Binding NeedsRenewalTwoFactorCode}"
+                           AutomationProperties.Name="Zwei-Faktor-Code für die Konto-Identität" loc:AppLocalization.Translate="True"/>
+                  <Button Classes="danger" Content="{Binding RenewAccountIdentityText}" Command="{Binding RenewAccountIdentityCommand}"
+                          HorizontalAlignment="Stretch"/>
+                  <Button Classes="smallAction" Content="Abbrechen" Command="{Binding CancelIdentityRenewalCommand}"
+                          HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Expander>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="PasswordPart" Spacing="14">
+        <StackPanel Spacing="9">
+          <TextBlock Text="Ändert das Passwort und meldet alle anderen Geräte ab; dieses Gerät bleibt angemeldet."
+                     Classes="footnote secondary trim" TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+          <TextBox x:Name="PasswordField" Text="{Binding AccountCurrentPassword}" PasswordChar="●" PlaceholderText="Aktuelles Passwort" loc:AppLocalization.Translate="True"/>
+          <TextBox Text="{Binding AccountNewPassword}" PasswordChar="●" PlaceholderText="Neues Passwort" loc:AppLocalization.Translate="True"/>
+          <TextBox Text="{Binding AccountNewPasswordRepeat}" PasswordChar="●" PlaceholderText="Neues Passwort wiederholen" loc:AppLocalization.Translate="True"/>
+          <Button Classes="primary" Content="Passwort ändern" Command="{Binding ChangePasswordCommand}" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="{Binding AccountStatus}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="EncryptionPart" Spacing="14">
+        <StackPanel Spacing="9">
+          <TextBlock Text="Flüstern und private Räume sind immer verschlüsselt" FontWeight="SemiBold" TextWrapping="Wrap"
+                     loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Nachrichten, Anhänge und Reaktionen können dort nur die Geräte der Beteiligten lesen, der Server nicht. Gesucht wird deshalb auf deinem Gerät."
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Öffentliche Räume sind nicht verschlüsselt" FontWeight="SemiBold" TextWrapping="Wrap"
+                     loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Dort liest jedes Mitglied des Servers mit, und der Server speichert die Nachrichten lesbar. Über jeder Unterhaltung steht, was für sie gilt."
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="{Binding E2eeStatus}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding KeyStoreProtectionText}" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap"
+                     Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding HasNoKeychain}" />
+          <StackPanel Spacing="6" IsVisible="{Binding HasKeyStoreProblem}">
+            <TextBlock Text="{Binding KeyStoreProblemText}" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource WarningTextBrush}" />
+            <Button Classes="secondary" Content="Erneut versuchen" Command="{Binding RetryKeyStoreCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+            <Button Classes="secondary" Content="{Binding ResetKeyStoreText}" Command="{Binding ResetKeyStoreCommand}"
+                    IsVisible="{Binding CanResetKeyStore}" HorizontalAlignment="Stretch"/>
+          </StackPanel>
+          <Expander Header="Technische Details" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True">
+            <StackPanel Spacing="5">
+              <TextBlock Text="{Binding KeyStoreProtectionText}" Classes="footnote secondary trim" TextWrapping="Wrap" IsVisible="{Binding !HasNoKeychain}" />
+              <SelectableTextBlock Text="{Binding E2eeFingerprint}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCode}"
+                                   Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+          </Expander>
+          <TextBlock Text="KONTO-IDENTITÄT" Classes="overline" Margin="0,6,0,0" loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="{Binding AccountIdentityText}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+          <TextBlock Text="Warst du das nicht, hat jemand Zugriff auf dein Konto: Stelle die Identität dieses Geräts wieder her und ändere danach dein Passwort."
+                     IsVisible="{Binding IsAccountIdentityReplaced}" Classes="footnote secondary trim" TextWrapping="Wrap"
+                     loc:AppLocalization.Translate="True"/>
+          <!-- Waiting for confirmation and no other device left: the
+               recovery key confirms this one. A new identity is the last
+               way out, for someone with neither. -->
+          <StackPanel x:Name="RecoveryKeySection" Spacing="6" IsVisible="{Binding CanRecoverWithKey}">
+            <TextBlock Text="Kein anderes Gerät mehr? Gib deinen Wiederherstellungsschlüssel ein." FontSize="{DynamicResource FontSizeFootnote}"
+                       TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+            <TextBox x:Name="RecoveryKeyField" Text="{Binding AccountRecovery.RecoveryKeyInput}" FontFamily="{StaticResource CodeFont}"
+                     PlaceholderText="Wiederherstellungsschlüssel (ABCD-EFGH-…)"
+                     AutomationProperties.Name="Wiederherstellungsschlüssel" loc:AppLocalization.Translate="True"/>
+            <TextBlock Text="{Binding AccountRecovery.Error}" IsVisible="{Binding AccountRecovery.HasError}" FontSize="{DynamicResource FontSizeCaption}"
+                       TextWrapping="Wrap" Foreground="{DynamicResource DangerBrush}" />
+            <Button Classes="primary" Content="Mit Schlüssel bestätigen" Command="{Binding AccountRecovery.RecoverCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+            <TextBlock Text="Weder ein Gerät noch den Schlüssel? Dann bleibt nur eine neue Konto-Identität: Deine Kontakte sehen danach eine neue Sicherheitsnummer, und ältere verschlüsselte Nachrichten bleiben unlesbar."
+                       FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}" Margin="0,6,0,0"
+                       loc:AppLocalization.Translate="True"/>
+          </StackPanel>
+          <TextBox Text="{Binding IdentityPassword}" PasswordChar="●" PlaceholderText="Aktuelles Passwort"
+                   IsVisible="{Binding NeedsIdentityPassword}" loc:AppLocalization.Translate="True"/>
+          <TextBox Text="{Binding IdentityTwoFactorCode}" PlaceholderText="Code aus der App oder Notfall-Code"
+                   IsVisible="{Binding NeedsIdentityTwoFactorCode}" loc:AppLocalization.Translate="True"/>
+          <Button Classes="secondary" Content="{Binding ReplaceAccountIdentityText}" Command="{Binding ReplaceAccountIdentityCommand}"
+                  IsVisible="{Binding CanReplaceAccountIdentity}" HorizontalAlignment="Stretch"/>
+          <Button Classes="secondary" Content="Das war ich nicht: Identität wiederherstellen" Command="{Binding RestoreAccountIdentityCommand}"
+                  IsVisible="{Binding IsAccountIdentityReplaced}" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+          <Button Classes="secondary" Content="{Binding AcceptReplacedIdentityText}" Command="{Binding AcceptReplacedIdentityCommand}"
+                  IsVisible="{Binding IsAccountIdentityReplaced}" HorizontalAlignment="Stretch"/>
+          <StackPanel Spacing="9" IsVisible="{Binding HoldsRecoveryKey}">
+            <TextBlock Text="WIEDERHERSTELLUNGSSCHLÜSSEL" Classes="overline" Margin="0,6,0,0" loc:AppLocalization.Translate="True"/>
+            <TextBlock Text="Mit ihm holst du dein Konto samt Verlauf auf ein neues Gerät, wenn keines deiner Geräte mehr da ist. Zum Anzeigen oder Neuerzeugen brauchst du dein Passwort."
+                       Classes="footnote secondary trim" TextWrapping="Wrap" loc:AppLocalization.Translate="True"/>
+            <TextBlock Text="{Binding RecoveryKeyStatus}" Classes="footnote secondary trim" TextWrapping="Wrap"
+                       IsVisible="{Binding IsRecoveryKeyConfirmed}" />
+            <TextBlock Text="{Binding RecoveryKeyStatus}" FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource AccentTextBrush}" IsVisible="{Binding !IsRecoveryKeyConfirmed}" />
+            <TextBox Text="{Binding RecoveryKeyPassword}" PasswordChar="●" PlaceholderText="Aktuelles Passwort"
+                     AutomationProperties.Name="Aktuelles Passwort für den Wiederherstellungsschlüssel"
+                     loc:AppLocalization.Translate="True"/>
+            <Button Classes="primary" Content="Anzeigen" Command="{Binding RevealRecoveryKeyCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True"/>
+            <Button Classes="secondary" Content="{Binding RenewRecoveryKeyText}" Command="{Binding RenewRecoveryKeyCommand}"
+                    HorizontalAlignment="Stretch"/>
+            <TextBlock Text="Der bisherige Schlüssel funktioniert danach nicht mehr." IsVisible="{Binding IsConfirmingRecoveryKeyRenewal}"
+                       FontSize="{DynamicResource FontSizeCaption}" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}"
+                       loc:AppLocalization.Translate="True"/>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="TwoFactorPart" Spacing="14">
+        <StackPanel Spacing="9">
+          <TextBlock Text="{Binding TwoFactorStatusLabel}" Classes="footnote secondary trim" />
+          <StackPanel Spacing="6" IsVisible="{Binding !TwoFactorEnabled}">
+            <TextBox Text="{Binding TwoFactorPassword}" PasswordChar="●" PlaceholderText="Passwort bestätigen"  loc:AppLocalization.Translate="True"/>
+            <Button Classes="secondary" Content="Zwei-Faktor-Anmeldung einrichten" Command="{Binding BeginTwoFactorSetupCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+            <StackPanel Spacing="6" IsVisible="{Binding TwoFactorSetupOpen}">
+              <!-- On the phone with the authenticator the link opens it
+                   directly; the code is for an authenticator on another device. -->
+              <Button Classes="secondary" Content="In Authenticator öffnen" Command="{Binding OpenTwoFactorUriCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+              <controls:QrCodeView Text="{Binding TwoFactorUri}" Width="200" HorizontalAlignment="Center" />
+              <Expander Header="Schlüssel von Hand eintragen" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True">
+                <StackPanel Spacing="5">
+                  <SelectableTextBlock Text="{Binding TwoFactorSecret}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCode}" TextWrapping="Wrap" />
+                  <Button Classes="smallAction" Content="Link kopieren" Command="{Binding CopyTwoFactorUriCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+                </StackPanel>
+              </Expander>
+              <TextBox Text="{Binding TwoFactorCode}" PlaceholderText="6-stelliger Code"  loc:AppLocalization.Translate="True"/>
+              <Button Classes="primary" Content="Einschalten" Command="{Binding EnableTwoFactorCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+            </StackPanel>
+          </StackPanel>
+          <!-- Outside the setup panels: both collapse the moment two-factor
+               authentication is on, which is exactly when the codes (shown
+               once) have to be read. -->
+          <StackPanel Spacing="5" IsVisible="{Binding HasRecoveryCodes}">
+            <TextBlock Text="Notfall-Codes" Classes="overline"  loc:AppLocalization.Translate="True"/>
+            <TextBlock Text="Jeder Code funktioniert genau einmal. Jetzt kopieren und sicher aufbewahren." Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+            <SelectableTextBlock Text="{Binding RecoveryCodes}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCode}" TextWrapping="Wrap" />
+            <Button Classes="smallAction" Content="Notfall-Codes kopieren" Command="{Binding CopyRecoveryCodesCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+          </StackPanel>
+          <StackPanel Spacing="6" IsVisible="{Binding TwoFactorEnabled}">
+            <TextBox Text="{Binding TwoFactorPassword}" PasswordChar="●" PlaceholderText="Passwort"  loc:AppLocalization.Translate="True"/>
+            <TextBox Text="{Binding TwoFactorCode}" PlaceholderText="Code aus der App oder Notfall-Code"  loc:AppLocalization.Translate="True"/>
+            <Button Classes="secondary" Content="Ausschalten" Command="{Binding DisableTwoFactorCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+          </StackPanel>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="PasskeysPart" Spacing="14">
+        <StackPanel Spacing="9">
+          <ItemsControl ItemsSource="{Binding Passkeys}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="models:PasskeyItemViewModel">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                  <StackPanel><TextBlock Text="{Binding Nickname}" FontSize="{DynamicResource FontSizeCaption}" FontWeight="SemiBold" /><TextBlock Text="{Binding CreatedLabel}" Classes="footnote secondary trim" /><TextBlock Text="{Binding LastUsedLabel}" Classes="footnote secondary trim" /></StackPanel>
+                  <Button Grid.Column="1" Classes="smallAction" Content="{Binding RemoveLabel}" Command="{Binding RemoveCommand}"/>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBox Text="{Binding PasskeyNickname}" PlaceholderText="Passkey-Name"  loc:AppLocalization.Translate="True"/>
+          <TextBox Text="{Binding PasskeyPassword}" PasswordChar="●" PlaceholderText="Aktuelles Passwort"  loc:AppLocalization.Translate="True"/>
+          <TextBox Text="{Binding PasskeyTotpCode}" PlaceholderText="Code aus der App oder Notfall-Code" IsVisible="{Binding TwoFactorEnabled}"  loc:AppLocalization.Translate="True"/>
+          <StackPanel Spacing="6">
+            <Button Classes="secondary" Content="Passkey hinzufügen" Command="{Binding AddPasskeyCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+            <Button Classes="secondary" Content="Aktualisieren" Command="{Binding RefreshPasskeysCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+          </StackPanel>
+          <TextBlock Text="{Binding PasskeyStatus}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="NotificationsPart" Spacing="14">
+        <StackPanel Spacing="9">
+          <CheckBox Content="Nicht stören" IsChecked="{Binding DoNotDisturb}"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Unterdrückt Benachrichtigungen und Töne für neue Nachrichten."
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+          <CheckBox Content="Systembenachrichtigungen" IsChecked="{Binding DesktopNotificationsEnabled}"
+                    IsEnabled="{Binding CanDesktopNotifications}"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="{Binding DesktopNotificationsHint}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+          <CheckBox Content="Nachrichtenton im Vordergrund" IsChecked="{Binding MessageSoundsEnabled}"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Leiser Ton bei neuen Nachrichten, während Inferno aktiv ist."
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="DownloadsPart" Spacing="14">
+        <StackPanel Spacing="9">
+          <TextBlock Text="Downloads" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="{Binding DownloadDirectoryDisplay}" FontSize="{DynamicResource FontSizeFootnote}" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextSecondaryBrush}" />
+          <StackPanel Spacing="6">
+            <Button Classes="secondary" Content="Ordner wählen"
+                    Command="{Binding ChooseDownloadDirectoryCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+            <Button Classes="smallAction" Content="Standard verwenden"
+                    Command="{Binding ResetDownloadDirectoryCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+          </StackPanel>
+          <TextBlock Text="Anhänge werden in diesem Ordner gespeichert. Standard ist der öffentliche Downloads-Ordner."
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="AppearancePart" Spacing="14">
+        <StackPanel Spacing="9">
+          <TextBlock Text="Design" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+          <ComboBox ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme}" HorizontalAlignment="Stretch" />
+          <TextBlock Text="Akzentfarbe" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+          <ComboBox ItemsSource="{Binding AccentOptions}" SelectedItem="{Binding SelectedAccent}" HorizontalAlignment="Stretch" />
+          <TextBlock Text="Schriftgröße" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+          <ComboBox ItemsSource="{Binding FontScaleOptions}" SelectedItem="{Binding SelectedFontScale}" HorizontalAlignment="Stretch" />
+          <TextBlock Text="Sprache" Classes="footnote secondary trim"  loc:AppLocalization.Translate="True"/>
+          <ComboBox ItemsSource="{Binding LanguageOptions}" SelectedItem="{Binding SelectedLanguage}" HorizontalAlignment="Stretch" />
+          <CheckBox Content="Bewegungen reduzieren" IsChecked="{Binding ReduceMotion}"  loc:AppLocalization.Translate="True"/>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="ConnectionPart" Spacing="14">
+        <StackPanel Spacing="7">
+          <TextBlock Text="{Binding ServerAddress}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ServerVersion}" Classes="footnote secondary trim" />
+          <TextBlock Text="{Binding AccountName}" Classes="footnote secondary trim" />
+          <TextBlock Text="{Binding CertificateState, Converter={StaticResource Localize}}" Classes="footnote secondary trim" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="{Binding Fingerprint}" FontFamily="{StaticResource CodeFont}" FontSize="{DynamicResource FontSizeCode}"
+                               Foreground="{DynamicResource TextTertiaryBrush}" TextWrapping="Wrap" />
+          <Button Classes="smallAction" Content="Schlüssel des Servers kopieren" Command="{Binding CopyFingerprintCommand}" HorizontalAlignment="Stretch"  loc:AppLocalization.Translate="True"/>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel x:Name="AboutPart" Spacing="14">
+        <StackPanel Spacing="7">
+          <TextBlock Text="{Binding AppVersion}" FontSize="{DynamicResource FontSizeBody}" FontWeight="SemiBold" />
+          <TextBlock Text="Inferno für Android · Chat, Voice und Bildschirm teilen auf eurem eigenen Server."
+                     IsVisible="{x:Static mobile:MobilePlatform.IsAndroid}"
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Inferno für iOS · Chat, Voice und Bildschirm teilen auf eurem eigenen Server."
+                     IsVisible="{x:Static mobile:MobilePlatform.IsIos}"
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="Lizenz: MPL 2.0 · Copyright 2026 Inferno contributors"
+                     Classes="footnote secondary trim" TextWrapping="Wrap"  loc:AppLocalization.Translate="True"/>
+        </StackPanel>
+      </StackPanel>
+    </Panel>
+  </Panel>
+</UserControl>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Inferno.Client.iOS</RootNamespace>
+    <ApplicationId>net.inferno.messenger.ios</ApplicationId>
+    <ApplicationTitle>Inferno</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <XSAppIconAssets>Assets.xcassets/AppIcon.appiconset</XSAppIconAssets>
+    <CodesignEntitlements>Entitlements.plist</CodesignEntitlements>
+  </PropertyGroup>
+
+  <!-- Mobile UI, linked desktop view models/services and common packages. -->
+  <Import Project="../Inferno.Client.Mobile/Inferno.Client.Mobile.props" />
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.iOS" Version="12.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ImageAsset Include="Assets.xcassets\**\*" />
+  </ItemGroup>
+</Project>

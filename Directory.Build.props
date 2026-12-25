@@ -1,0 +1,41 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="$(CI) == true">true</ContinuousIntegrationBuild>
+    <Version>0.1.0</Version>
+    <Authors>Inferno</Authors>
+    <Product>Inferno</Product>
+    <Copyright>Copyright (c) 2026 Inferno contributors</Copyright>
+    <NeutralLanguage>de</NeutralLanguage>
+    <UseAppHost Condition="'$(UseAppHost)' == '' and '$(RuntimeIdentifier)' == ''">false</UseAppHost>
+
+    <!-- Restore-time audit of known vulnerable packages, including transitive
+         ones. NuGetAudit is on by default but only for direct references at
+         moderate severity; a messenger that ships its own server should not
+         silently pull in a vulnerable transitive dependency. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <!-- NU1901-NU1904 are the audit findings (low/moderate/high/critical).
+         Promoting them to errors makes a known vulnerable dependency fail the
+         restore instead of scrolling past as a warning. -->
+    <WarningsAsErrors>$(WarningsAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Enforce the .editorconfig style rules in the build: braces around
+       single-line statements (IDE0011) and file-scoped namespaces (IDE0161)
+       fail the build. This is done here rather than with `dotnet format style
+       verify-no-changes`, which also enforces an alphabetical using order
+       that differs from this codebase's System/Microsoft/Inferno grouping.
+       It applies to every project, including the Android and iOS heads
+       (built by their own workflows); their shared UI is also checked on
+       every CI build through tests/Inferno.Client.Mobile.BuildCheck. -->
+  <PropertyGroup>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <WarningsAsErrors>$(WarningsAsErrors);IDE0011;IDE0161</WarningsAsErrors>
+  </PropertyGroup>
+</Project>

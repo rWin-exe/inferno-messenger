@@ -1,0 +1,26 @@
+<UserControl
+             xmlns:loc="using:Inferno.Client.Localization" xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             x:Class="Inferno.Client.Mobile.Views.ScreenShareViewerView"
+             x:DataType="vm:ScreenShareViewerViewModel"
+             Background="#0B0E13">
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="mobileHeader">
+      <Grid Margin="12,8" ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="1">
+          <TextBlock Text="BILDSCHIRMFREIGABE" Classes="overline"  loc:AppLocalization.Translate="True"/>
+          <TextBlock Text="{Binding Status}" FontSize="{DynamicResource FontSizeFootnote}" Foreground="{DynamicResource SuccessBrush}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="secondary" Content="Schließen" Click="OnCloseClick"
+                Padding="8,6" FontSize="{DynamicResource FontSizeCaption}"  loc:AppLocalization.Translate="True"/>
+      </Grid>
+    </Border>
+    <Image Grid.Row="1" Source="{Binding Frame}" Stretch="Uniform" Margin="8" />
+    <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8"
+                IsVisible="{Binding !HasFrame}">
+      <TextBlock Text="Warte auf das erste Bild …" FontSize="{DynamicResource FontSizeFootnote}"
+                 Foreground="{DynamicResource TextSecondaryBrush}"  loc:AppLocalization.Translate="True"/>
+    </StackPanel>
+  </Grid>
+</UserControl>

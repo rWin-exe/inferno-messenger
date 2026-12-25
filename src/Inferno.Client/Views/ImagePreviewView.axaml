@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             xmlns:controls="using:Inferno.Client.Controls"
+             x:Class="Inferno.Client.Views.ImagePreviewView">
+  <!-- A picture lies on a dark backdrop in both themes, like in a gallery. -->
+  <ThemeVariantScope RequestedThemeVariant="Dark">
+    <Grid RowDefinitions="Auto,*">
+      <Grid Margin="20,14,14,10" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock x:Name="FileNameText" Classes="subtitle trim" />
+          <TextBlock x:Name="FileSizeText" Classes="footnote secondary" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+          <Button Classes="ghost" Content="−" ToolTip.Tip="Verkleinern" Click="OnZoomOut" MinWidth="36"
+                  AutomationProperties.Name="Verkleinern" loc:AppLocalization.Translate="True" />
+          <TextBlock x:Name="ZoomText" Text="100 %" Classes="footnote secondary" MinWidth="48"
+                     TextAlignment="Center" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+          <Button Classes="ghost" Content="+" ToolTip.Tip="Vergrößern" Click="OnZoomIn" MinWidth="36"
+                  AutomationProperties.Name="Vergrößern" loc:AppLocalization.Translate="True" />
+          <Button Classes="ghost" Content="1:1" ToolTip.Tip="Originalgröße" Click="OnActualSize"
+                  loc:AppLocalization.Translate="True" />
+          <Button Classes="ghost" Content="Einpassen" Click="OnFitToWindow"
+                  loc:AppLocalization.Translate="True" />
+          <Border Width="1" Height="22" Margin="8,0" Background="{DynamicResource BorderStrongBrush}" />
+          <Button Classes="icon" Click="OnClose" ToolTip.Tip="Schließen (Esc)"
+                  AutomationProperties.Name="Schließen" controls:DialogLayer.FocusOnOpen="True"
+                  loc:AppLocalization.Translate="True">
+            <Path Data="{StaticResource IconX}" Width="16" Height="16" />
+          </Button>
+        </StackPanel>
+      </Grid>
+      <ScrollViewer x:Name="ImageScroll" Grid.Row="1" Margin="20,0,20,20"
+                    HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                    Background="Transparent"
+                    PointerWheelChanged="OnPreviewPointerWheel">
+        <LayoutTransformControl x:Name="ZoomHost" HorizontalAlignment="Center" VerticalAlignment="Center">
+          <LayoutTransformControl.LayoutTransform>
+            <ScaleTransform ScaleX="1" ScaleY="1" />
+          </LayoutTransformControl.LayoutTransform>
+          <Image x:Name="PreviewImage" Stretch="None"
+                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                 PointerPressed="OnImagePointerPressed"
+                 PointerMoved="OnImagePointerMoved"
+                 PointerReleased="OnImagePointerReleased"
+                 PointerCaptureLost="OnImagePointerCaptureLost" />
+        </LayoutTransformControl>
+      </ScrollViewer>
+    </Grid>
+  </ThemeVariantScope>
+</UserControl>

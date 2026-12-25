@@ -1,0 +1,137 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             xmlns:models="using:Inferno.Client.Models"
+             xmlns:controls="using:Inferno.Client.Controls"
+             x:Class="Inferno.Client.Mobile.Views.MobileManageRoomView"
+             x:DataType="vm:ManageRoomViewModel"
+             Background="{DynamicResource CanvasBrush}">
+  <!-- Members and access of a private room. The same texts as the desktop dialog. -->
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="mobileHeader">
+      <Grid Margin="4,6,16,6" ColumnDefinitions="Auto,*" ColumnSpacing="2">
+        <Button Classes="icon" Width="44" Height="44" Command="{Binding CloseCommand}"
+                AutomationProperties.Name="Zurück" loc:AppLocalization.Translate="True">
+          <Path Data="{StaticResource IconChevronLeft}" Width="22" Height="22" />
+        </Button>
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding RoomName}" Classes="subtitle trim" FontWeight="SemiBold" />
+          <TextBlock Text="Privater Raum · Mitglieder und Zugang" Classes="footnote secondary trim"
+                     loc:AppLocalization.Translate="True" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Margin="16,16,16,28" Spacing="16">
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="MITGLIEDER" Classes="overline" loc:AppLocalization.Translate="True" />
+            <ItemsControl ItemsSource="{Binding Members}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="14" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:ChannelMemberItemViewModel">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <controls:Avatar Width="40" Height="40" Size="40" VerticalAlignment="Top"
+                                     DisplayName="{Binding DisplayName}" Accent="{Binding Accent}" ShowStatus="{Binding IsOnline}" />
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <WrapPanel>
+                        <TextBlock Text="{Binding DisplayName}" Classes="body strong trim" MaxWidth="170" Margin="0,0,6,0" />
+                        <Border Classes="tag accent" IsVisible="{Binding IsOwner}" VerticalAlignment="Center">
+                          <TextBlock Text="BESITZER" loc:AppLocalization.Translate="True" />
+                        </Border>
+                        <Border Classes="tag warning" IsVisible="{Binding AwaitsAdmission}" VerticalAlignment="Center">
+                          <TextBlock Text="NICHT AUFGENOMMEN" loc:AppLocalization.Translate="True" />
+                        </Border>
+                      </WrapPanel>
+                      <TextBlock Text="{Binding Username, StringFormat='@{0}'}" Classes="footnote secondary trim" />
+                      <TextBlock Text="{Binding JoinedLabel}" Classes="caption tertiary trim" />
+                      <TextBlock Text="Ohne Raumcode im Raum: bekommt keine verschlüsselten Nachrichten, bis du aufnimmst."
+                                 Classes="caption warning wrap" IsVisible="{Binding AwaitsAdmission}" Margin="0,2,0,0"
+                                 loc:AppLocalization.Translate="True" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Center">
+                      <Button Classes="secondary" Content="Aufnehmen" Command="{Binding AdmitCommand}"
+                              IsVisible="{Binding AwaitsAdmission}" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+                      <Button Classes="smallAction" Content="Entfernen" Command="{Binding RemoveCommand}"
+                              IsVisible="{Binding CanRemove}" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsOwner}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="MITGLIEDER EINLADEN" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Füge einen Kontakt direkt hinzu. Der Kontakt erhält sofort Zugriff, ohne Raumcode."
+                       Classes="footnote secondary wrap" loc:AppLocalization.Translate="True" />
+            <StackPanel Spacing="8" IsVisible="{Binding HasInviteCandidates}">
+              <ComboBox ItemsSource="{Binding InviteCandidates}" SelectedItem="{Binding SelectedInviteCandidate}"
+                        PlaceholderText="Kontakt auswählen …" HorizontalAlignment="Stretch" MinHeight="44"
+                        loc:AppLocalization.Translate="True">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate x:DataType="models:RoomInviteCandidateViewModel">
+                    <StackPanel Orientation="Horizontal" Spacing="9">
+                      <controls:Avatar Width="26" Height="26" Size="26" DisplayName="{Binding DisplayName}"
+                                       Accent="{Binding Accent}" ShowStatus="{Binding IsOnline}" />
+                      <TextBlock Text="{Binding Label}" Classes="body" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <Button Classes="secondary" Content="Hinzufügen" Command="{Binding InviteMemberCommand}"
+                      HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+            <TextBlock Text="Keine weiteren Kontakte verfügbar. Teile stattdessen den Raumcode."
+                       IsVisible="{Binding !HasInviteCandidates}" Classes="caption tertiary wrap"
+                       loc:AppLocalization.Translate="True" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="card" IsVisible="{Binding IsOwner}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="ZUGANG" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Ein neuer Code macht den alten sofort ungültig. Mitglieder bleiben im Raum."
+                       Classes="footnote secondary wrap" loc:AppLocalization.Translate="True" />
+            <Button Classes="secondary" Content="Neuen Code erzeugen" Command="{Binding RotateCodeCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+            <Border Classes="banner warning enter" IsVisible="{Binding HasNewCode}" Padding="14,12">
+              <StackPanel Spacing="8">
+                <TextBlock Text="Neuer Raumcode" Classes="caption strong" loc:AppLocalization.Translate="True" />
+                <SelectableTextBlock Text="{Binding NewJoinCode}" Classes="codeLarge wrap"
+                                     Foreground="{DynamicResource AccentTextBrush}" />
+                <TextBlock Text="Nur jetzt sichtbar: Inferno speichert den Code nirgends." Classes="caption wrap"
+                           loc:AppLocalization.Translate="True" />
+                <Button Classes="secondary" Content="Code kopieren" Command="{Binding CopyCodeCommand}"
+                        HorizontalAlignment="Stretch" Margin="0,4,0,0" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+            </Border>
+            <Button Classes="danger" Content="Raum löschen" Command="{Binding DeleteRoomCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+          </StackPanel>
+        </Border>
+
+        <Button Classes="danger" Content="Raum verlassen" Command="{Binding LeaveRoomCommand}"
+                IsVisible="{Binding CanLeave}" HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+
+        <Border Classes="banner danger enter" IsVisible="{Binding HasError}">
+          <TextBlock Text="{Binding ErrorMessage, Converter={StaticResource Localize}}" Classes="footnote wrap" />
+        </Border>
+        <Border Classes="banner success enter" IsVisible="{Binding HasStatus}">
+          <TextBlock Text="{Binding StatusMessage, Converter={StaticResource Localize}}" Classes="footnote wrap" />
+        </Border>
+
+        <TextBlock Text="Nur Mitglieder sehen diesen Raum und seine Nachrichten." Classes="caption tertiary wrap"
+                   TextAlignment="Center" loc:AppLocalization.Translate="True" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             xmlns:controls="using:Inferno.Client.Controls"
+             x:Class="Inferno.Client.Views.ConfirmView">
+  <UserControl.Styles>
+    <Style Selector="Border#IconBackground">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    </Style>
+    <Style Selector="Path#AlertIcon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <!-- A question that removes or ends something. -->
+    <Style Selector=":is(UserControl).danger Border#IconBackground">
+      <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+    </Style>
+    <Style Selector=":is(UserControl).danger Path#QuestionIcon">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector=":is(UserControl).danger Path#AlertIcon">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+  </UserControl.Styles>
+  <StackPanel Margin="24" Spacing="22">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+      <Border x:Name="IconBackground" Width="40" Height="40" CornerRadius="{StaticResource RadiusControl}"
+              VerticalAlignment="Top">
+        <Panel>
+          <Path x:Name="QuestionIcon" Data="{StaticResource IconCircleHelp}" Stroke="{DynamicResource AccentTextBrush}"
+                StrokeThickness="1.8" Stretch="Uniform" Width="19" Height="19"
+                HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <Path x:Name="AlertIcon" Data="{StaticResource IconAlertTriangle}" Stroke="{DynamicResource DangerBrush}"
+                StrokeThickness="1.8" Stretch="Uniform" Width="19" Height="19"
+                HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+        <TextBlock x:Name="TitleText" Classes="subtitle wrap" />
+        <TextBlock x:Name="MessageText" Classes="secondary wrap" LineHeight="21" />
+      </StackPanel>
+    </Grid>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button x:Name="CancelButton" Classes="ghost" Content="Abbrechen" MinWidth="96"
+              Click="OnCancel" loc:AppLocalization.Translate="True" />
+      <Button x:Name="ConfirmButton" Classes="primary" Content="Bestätigen" MinWidth="120" IsDefault="True"
+              controls:DialogLayer.FocusOnOpen="True"
+              Click="OnConfirm" loc:AppLocalization.Translate="True" />
+    </StackPanel>
+  </StackPanel>
+</UserControl>

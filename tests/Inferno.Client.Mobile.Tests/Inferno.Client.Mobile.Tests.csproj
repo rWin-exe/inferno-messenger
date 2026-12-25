@@ -1,0 +1,38 @@
+<!--
+  Tests of the shared mobile UI's view model logic (src/Inferno.Client.Mobile).
+
+  The mobile shell (MobileShellViewModel.cs) is a part of ShellViewModel that
+  only the Android and iOS heads compile. tests/Inferno.Tests cannot hold
+  these tests: it references the desktop Inferno.Client assembly, a partial
+  class cannot be extended from another assembly, and the mobile build has
+  the same assembly name, so the two cannot be loaded side by side. This
+  project references tests/Inferno.Client.Mobile.BuildCheck instead, which
+  already compiles the mobile sources (with the desktop platform services
+  and a MobilePlatform stub) without the Android or iOS workload; nothing
+  is compiled twice.
+-->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Inferno.Client.Mobile.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Inferno.Client.Mobile.BuildCheck/Inferno.Client.Mobile.BuildCheck.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="../Shared/TestKeychain.cs" Link="TestKeychain.cs" />
+  </ItemGroup>
+</Project>

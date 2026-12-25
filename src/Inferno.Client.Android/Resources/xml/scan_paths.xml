@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The one photo the QR scanner has the camera app take (AndroidQrScanner). -->
+<paths>
+  <cache-path name="scan" path="scan/" />
+</paths>

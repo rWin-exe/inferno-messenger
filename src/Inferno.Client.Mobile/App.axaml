@@ -1,0 +1,25 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="using:Inferno.Client.Converters"
+             x:Class="Inferno.Client.Mobile.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Inferno.Client/Styles/Tokens.axaml" />
+        <ResourceInclude Source="avares://Inferno.Client/Styles/Icons.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <!-- A member's own colour (avatars, names), from the colour they chose. -->
+      <conv:AccentBrushConverter x:Key="UserColorBrush" />
+      <conv:AccentBrushConverter x:Key="UserColorSoftBrush" Soft="True" />
+      <conv:LocalizeConverter x:Key="Localize" />
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <Fluent2Theme />
+    <StyleInclude Source="avares://Inferno.Client/Styles/Typography.axaml" />
+    <StyleInclude Source="avares://Inferno.Client/Styles/Controls.axaml" />
+    <StyleInclude Source="avares://Inferno.Client/Styles/Components.axaml" />
+    <StyleInclude Source="avares://Inferno.Client/Styles.axaml" />
+  </Application.Styles>
+</Application>

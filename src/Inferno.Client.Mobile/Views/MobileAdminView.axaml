@@ -1,0 +1,340 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Inferno.Client.Localization"
+             xmlns:vm="using:Inferno.Client.ViewModels"
+             xmlns:models="using:Inferno.Client.Models"
+             xmlns:controls="using:Inferno.Client.Controls"
+             x:Class="Inferno.Client.Mobile.Views.MobileAdminView"
+             x:DataType="vm:AdminViewModel"
+             Background="{DynamicResource CanvasBrush}">
+  <!-- Server administration on the phone: the desktop's tabs as cards one below the other,
+       with the same texts. -->
+  <UserControl.Styles>
+    <Style Selector="Border.stat">
+      <Setter Property="Background" Value="{DynamicResource RaisedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource RadiusCard}" />
+      <Setter Property="Padding" Value="8,12" />
+    </Style>
+    <Style Selector="Border.row">
+      <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="{StaticResource RadiusControl}" />
+      <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="Border.row.inactive">
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="WrapPanel.actions > Button">
+      <Setter Property="Margin" Value="0,0,6,6" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <Border Classes="mobileHeader">
+      <Grid Margin="4,6,16,6" ColumnDefinitions="Auto,*" ColumnSpacing="2">
+        <Button Classes="icon" Width="44" Height="44" Command="{Binding CloseCommand}"
+                AutomationProperties.Name="Zurück" loc:AppLocalization.Translate="True">
+          <Path Data="{StaticResource IconChevronLeft}" Width="22" Height="22" />
+        </Button>
+        <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+          <TextBlock Text="{Binding Title}" Classes="subtitle trim" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Subtitle}" Classes="footnote secondary trim" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1">
+      <StackPanel Margin="16,16,16,28" Spacing="16">
+        <Border Classes="banner danger enter" IsVisible="{Binding HasError}">
+          <TextBlock Text="{Binding ErrorMessage, Converter={StaticResource Localize}}" Classes="footnote wrap" />
+        </Border>
+        <Border Classes="banner success enter" IsVisible="{Binding HasStatus}">
+          <TextBlock Text="{Binding StatusMessage, Converter={StaticResource Localize}}" Classes="footnote wrap" />
+        </Border>
+
+        <!-- What goes wrong on the server, above everything else: one line
+             while all works, else each failing job with its reason. -->
+        <Border Classes="card" IsVisible="{Binding ServerHealth.IsKnown}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="SERVERZUSTAND" Classes="overline" loc:AppLocalization.Translate="True" />
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" IsVisible="{Binding !ServerHealth.HasProblems}">
+              <Path Data="{StaticResource IconShieldCheck}" Width="16" Height="16" VerticalAlignment="Top"
+                    Stroke="{DynamicResource SuccessBrush}" StrokeThickness="1.7" Stretch="Uniform" />
+              <TextBlock Grid.Column="1" Text="{Binding ServerHealth.Summary}" Classes="footnote wrap" />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding ServerHealth.Problems}" IsVisible="{Binding ServerHealth.HasProblems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" Margin="0,0,0,6">
+                    <Path Data="{StaticResource IconAlertTriangle}" Width="16" Height="16" VerticalAlignment="Top"
+                          Stroke="{DynamicResource DangerBrush}" StrokeThickness="1.7" Stretch="Uniform" />
+                    <TextBlock Grid.Column="1" Text="{Binding}" Classes="footnote danger wrap" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="{Binding ServerHealth.LastBackupText}" IsVisible="{Binding ServerHealth.HasProblems}"
+                       Classes="footnote secondary wrap" />
+            <TextBlock Text="{Binding ServerHealth.FactsText}" Classes="caption tertiary wrap" />
+          </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+          <Border Classes="stat">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding OnlineUsers}" Classes="title" HorizontalAlignment="Center" />
+              <TextBlock Text="Online" Classes="caption secondary" HorizontalAlignment="Center" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="1" Classes="stat">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding RoomCount}" Classes="title" HorizontalAlignment="Center" />
+              <TextBlock Text="Räume" Classes="caption secondary" HorizontalAlignment="Center" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </Border>
+          <Border Grid.Column="2" Classes="stat">
+            <StackPanel Spacing="2">
+              <TextBlock Text="{Binding VoiceSessions}" Classes="title" HorizontalAlignment="Center" />
+              <TextBlock Text="Im Voice" Classes="caption secondary" HorizontalAlignment="Center" loc:AppLocalization.Translate="True" />
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <!-- Members -->
+        <Border Classes="card">
+          <StackPanel Spacing="12">
+            <TextBlock Text="MITGLIEDER" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Rollen, Mute, Kick und Sperren werden serverseitig geprüft. Änderungen greifen sofort und werden im Moderationsprotokoll gespeichert."
+                       Classes="caption secondary wrap" loc:AppLocalization.Translate="True" />
+            <ItemsControl ItemsSource="{Binding Users}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:AdminUserItemViewModel">
+                  <Border Classes="row">
+                    <StackPanel Spacing="10">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <controls:Avatar Width="40" Height="40" Size="40" VerticalAlignment="Top"
+                                         DisplayName="{Binding DisplayName}" Accent="{Binding Accent}" ShowStatus="{Binding IsOnline}" />
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                          <WrapPanel>
+                            <TextBlock Text="{Binding DisplayName}" Classes="body strong trim" MaxWidth="170" Margin="0,0,6,2" />
+                            <Border Classes="tag" IsVisible="{Binding IsSelf}" Margin="0,0,4,2" VerticalAlignment="Center">
+                              <TextBlock Text="DU" loc:AppLocalization.Translate="True" />
+                            </Border>
+                            <Border Classes="tag accent" Margin="0,0,4,2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding RoleLabel}" />
+                            </Border>
+                            <Border Classes="tag warning" IsVisible="{Binding IsBanned}" Margin="0,0,4,2" VerticalAlignment="Center">
+                              <TextBlock Text="GESPERRT" loc:AppLocalization.Translate="True" />
+                            </Border>
+                            <Border Classes="tag accent" IsVisible="{Binding IsMuted}" Margin="0,0,4,2" VerticalAlignment="Center">
+                              <TextBlock Text="STUMM" loc:AppLocalization.Translate="True" />
+                            </Border>
+                          </WrapPanel>
+                          <TextBlock Text="{Binding Username, StringFormat='@{0}'}" Classes="footnote secondary trim" />
+                          <TextBlock Text="{Binding MemberSince}" Classes="caption tertiary trim" />
+                          <TextBlock Text="{Binding LastSeenLabel}" Classes="caption tertiary trim" />
+                          <TextBlock Text="{Binding ModerationState}" Classes="caption secondary wrap" />
+                        </StackPanel>
+                      </Grid>
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding CanManageRole}">
+                        <ComboBox ItemsSource="{Binding RoleOptions}" SelectedItem="{Binding SelectedRole}"
+                                  HorizontalAlignment="Stretch" MinHeight="40" />
+                        <Button Grid.Column="1" Classes="secondary" Content="Rolle speichern" Command="{Binding ApplyRoleCommand}"
+                                loc:AppLocalization.Translate="True" />
+                      </Grid>
+                      <WrapPanel Classes="actions" Margin="0,0,0,-6">
+                        <Button Classes="smallAction" Content="{Binding MuteActionLabel}" Command="{Binding MuteCommand}"
+                                IsVisible="{Binding CanMuteOrKick}" />
+                        <Button Classes="smallAction" Content="Kicken" Command="{Binding KickCommand}"
+                                IsVisible="{Binding CanMuteOrKick}" loc:AppLocalization.Translate="True" />
+                        <Button Classes="smallAction" Content="Passwort zurücksetzen" Command="{Binding ResetPasswordCommand}"
+                                IsVisible="{Binding CanResetPassword}" loc:AppLocalization.Translate="True" />
+                        <Button Classes="smallAction" Content="{Binding BanActionLabel}" Command="{Binding BanCommand}"
+                                IsVisible="{Binding CanBan}" />
+                      </WrapPanel>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Rooms -->
+        <Border Classes="card" IsVisible="{Binding IsAdmin}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="RÄUME" Classes="overline" loc:AppLocalization.Translate="True" />
+            <ItemsControl ItemsSource="{Binding Rooms}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:AdminRoomItemViewModel">
+                  <Border Classes="row">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                      <Border Classes="chatTile" Width="36" Height="36" VerticalAlignment="Center">
+                        <Path Data="{StaticResource IconHash}" />
+                      </Border>
+                      <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" Classes="body strong trim" />
+                        <TextBlock Text="{Binding Topic}" Classes="footnote secondary trim" />
+                        <TextBlock Text="{Binding Meta}" Classes="caption tertiary trim" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="smallAction" Content="Löschen" Command="{Binding DeleteCommand}"
+                              IsVisible="{Binding !IsDefault}" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Border Classes="divider" />
+            <TextBlock Text="NEUER RAUM" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBox Text="{Binding NewRoomName}" PlaceholderText="Name, z. B. Raid Night" loc:AppLocalization.Translate="True" />
+            <TextBox Text="{Binding NewRoomTopic}" PlaceholderText="Worum geht es hier?" loc:AppLocalization.Translate="True" />
+            <Button Classes="primary" Content="Raum erstellen" Command="{Binding CreateRoomCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+          </StackPanel>
+        </Border>
+
+        <!-- Invites -->
+        <Border Classes="card" IsVisible="{Binding IsAdmin}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="EINLADUNGEN" Classes="overline" loc:AppLocalization.Translate="True" />
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+              <StackPanel Spacing="5">
+                <TextBlock Text="GÜLTIG FÜR" Classes="caption tertiary" loc:AppLocalization.Translate="True" />
+                <ComboBox ItemsSource="{Binding InviteDayOptions}" SelectedItem="{Binding InviteDays}"
+                          HorizontalAlignment="Stretch" MinHeight="40" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Spacing="5">
+                <TextBlock Text="NUTZUNGEN" Classes="caption tertiary" loc:AppLocalization.Translate="True" />
+                <ComboBox ItemsSource="{Binding InviteUseOptions}" SelectedItem="{Binding InviteUses}"
+                          HorizontalAlignment="Stretch" MinHeight="40" />
+              </StackPanel>
+            </Grid>
+            <TextBlock Text="Tage · maximal erlaubte Registrierungen pro Einladung" Classes="caption tertiary wrap"
+                       loc:AppLocalization.Translate="True" />
+            <Button Classes="primary" Content="Einladung erstellen" Command="{Binding CreateInviteCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+            <Border Classes="banner enter" IsVisible="{Binding HasNewInvite}" Padding="14">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Neue Einladung" Classes="caption strong" loc:AppLocalization.Translate="True" />
+                <controls:QrCodeView Text="{Binding NewInviteLink}" IsVisible="{Binding HasNewInviteLink}"
+                                     Width="210" HorizontalAlignment="Center" />
+                <SelectableTextBlock Text="{Binding NewInviteCode}" Classes="codeLarge" HorizontalAlignment="Center"
+                                     Foreground="{DynamicResource AccentTextBrush}" />
+                <TextBlock IsVisible="{Binding HasNewInviteLink}" Classes="caption secondary wrap"
+                           Text="Schick die kopierte Einladung oder lass den QR-Code scannen. Sie enthält Server, Schlüssel und Code: Die App fragt dann nicht nach dem Zertifikat."
+                           loc:AppLocalization.Translate="True" />
+                <Button Classes="secondary" Content="Einladung kopieren" Command="{Binding CopyNewInviteCommand}"
+                        HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+              </StackPanel>
+            </Border>
+            <ItemsControl ItemsSource="{Binding Invites}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:InviteItemViewModel">
+                  <Border Classes="row" Classes.inactive="{Binding !IsActive}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <StackPanel Spacing="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Status}" Classes="footnote strong trim" />
+                        <TextBlock Text="{Binding Uses}" Classes="caption secondary trim" />
+                        <TextBlock Text="{Binding ExpiresLabel}" Classes="caption tertiary trim" />
+                        <TextBlock Text="{Binding CreatedByLabel}" Classes="caption tertiary trim" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="smallAction" Content="Widerrufen" Command="{Binding RevokeCommand}"
+                              IsVisible="{Binding CanRevoke}" VerticalAlignment="Center" loc:AppLocalization.Translate="True" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Maintenance -->
+        <Border Classes="card" IsVisible="{Binding IsAdmin}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="WARTUNG" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Wartungsfunktionen nur für Admins. Während einer Rotation sollten keine großen Uploads laufen."
+                       Classes="caption secondary wrap" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="{Binding UptimeText}" Classes="footnote secondary wrap" />
+            <TextBlock Text="{Binding VoiceRelayText}" IsVisible="{Binding HasVoiceRelayStats}" Classes="footnote secondary wrap" />
+
+            <Border Classes="divider" />
+            <TextBlock Text="ANHANGSSCHLÜSSEL" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Rotiert den AES-256-GCM-Schlüssel für Anhänge und verschlüsselt alle Dateien neu. Der alte Schlüssel bleibt als Wiederherstellungsschlüssel erhalten."
+                       Classes="caption secondary wrap" loc:AppLocalization.Translate="True" />
+            <Button Classes="secondary" Content="Anhangsschlüssel rotieren" Command="{Binding RotateAttachmentKeyCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+
+            <Border Classes="divider" />
+            <TextBlock Text="DATENBANK-BACKUPS" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Der Server legt im laufenden Betrieb konsistente Kopien der Datenbank im Datenverzeichnis an. Sie enthalten keine Schlüssel und keine Anhänge; secrets/, keys/ und attachments/ gehören zusätzlich ins Backup."
+                       Classes="caption secondary wrap" loc:AppLocalization.Translate="True" />
+            <Button Classes="secondary" Content="Jetzt sichern" Command="{Binding CreateBackupCommand}"
+                    HorizontalAlignment="Stretch" loc:AppLocalization.Translate="True" />
+            <ItemsControl ItemsSource="{Binding Backups}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:DatabaseBackupItemViewModel">
+                  <Border Classes="row">
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{Binding FileName}" Classes="footnote code trim" />
+                      <TextBlock Text="{Binding Summary}" Classes="caption tertiary trim" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <!-- Log -->
+        <Border Classes="card" IsVisible="{Binding IsAdmin}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="PROTOKOLL" Classes="overline" loc:AppLocalization.Translate="True" />
+            <TextBlock Text="Moderationsaktionen der letzten Zeit. Das Protokoll wird lokal in SQLite gespeichert und enthält keine Nachrichteninhalte."
+                       Classes="caption secondary wrap" loc:AppLocalization.Translate="True" />
+            <ItemsControl ItemsSource="{Binding ModerationLog}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="models:ModerationLogItemViewModel">
+                  <Border Classes="row">
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{Binding ActionLabel}" Classes="footnote strong trim" />
+                      <TextBlock Text="{Binding Summary}" Classes="caption secondary wrap" />
+                      <TextBlock Text="{Binding Timestamp}" Classes="caption tertiary trim" />
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

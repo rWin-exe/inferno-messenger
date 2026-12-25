@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="de" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inferno – The Messenger | Voice &amp; Chat für deine Crew</title>
+  <meta name="description" content="Dein Server. Deine Crew. Keiner hört mit. Selbst gehosteter Messenger für Voice und Chat – ohne Cloud, ohne Tracking. Voice, Flüstern und private Räume sind Ende-zu-Ende-verschlüsselt.">
+  <meta name="theme-color" content="#070505">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="Inferno">
+  <meta property="og:title" content="Inferno – The Messenger">
+  <meta property="og:description" content="Dein Server. Deine Crew. Keiner hört mit. Selbst gehosteter Messenger für Voice und Chat – ohne Cloud, ohne Tracking, ohne Werbung.">
+  <meta property="og:image" content="assets/img/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Logo von Inferno – The Messenger">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Inferno – The Messenger">
+  <meta name="twitter:description" content="Dein Server. Deine Crew. Keiner hört mit. Selbst gehosteter Messenger für Voice und Chat – ohne Cloud, ohne Tracking, ohne Werbung.">
+  <meta name="twitter:image" content="assets/img/og-image.jpg">
+
+  <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+  <link rel="icon" href="assets/img/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/barlow-condensed-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js');
+    // Falls das externe Skript nicht lädt: Inhalte nach 6 Sekunden sichtbar machen.
+    window.__infernoFallback = window.setTimeout(function () {
+      if (window.__infernoReady) return;
+      var items = document.querySelectorAll('.reveal');
+      for (var i = 0; i < items.length; i++) items[i].classList.add('in');
+      var panels = document.querySelectorAll('.feature-panel[hidden]');
+      for (var j = 0; j < panels.length; j++) panels[j].hidden = false;
+      var featureTabs = document.querySelector('.feature-tabs');
+      if (featureTabs) featureTabs.style.display = 'none';
+    }, 6000);
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Inferno",
+    "alternateName": "Inferno – The Messenger",
+    "applicationCategory": "CommunicationApplication",
+    "operatingSystem": "Linux, Windows, macOS, Android, iOS",
+    "softwareVersion": "0.1.0",
+    "description": "Dein Server. Deine Crew. Keiner hört mit. Selbst gehosteter Messenger für Voice und Chat, ohne Cloud und ohne Tracking. Flüstern, private Räume, Voice und Bildschirm teilen sind Ende-zu-Ende-verschlüsselt.",
+    "license": "https://www.mozilla.org/MPL/2.0/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Was kostet Inferno?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nichts. Inferno ist Open Source unter der Mozilla Public License 2.0. Du zahlst höchstens für den Server, auf dem es läuft – und den suchst du dir selbst aus."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Brauche ich einen eigenen Server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja, genau darum geht es: Eure Crew betreibt ihren Server selbst. Ein kleiner VPS, ein Heimserver oder ein Rechner im LAN reicht. Der Server läuft ohne Oberfläche – als Konsolenprogramm, systemd-Dienst oder Docker-Container."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Welche Plattformen werden unterstützt?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Die App gibt es für Linux (x64), Windows (x64), macOS (Apple Silicon und Intel, nicht signiert), Android und iOS (unsigniert, über AltStore). Den Server gibt es für Linux, Windows und macOS, als Docker-Container und experimentell für FreeBSD. Native Tests unter Windows und macOS stehen noch aus."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Sind meine Nachrichten wirklich privat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Eure Daten liegen auf eurem Server, ohne Cloud und ohne Tracking. Flüstern und private Räume sind immer Ende-zu-Ende-verschlüsselt, samt Anhängen und Reaktionen, Voice und Bildschirm teilen in jedem Raum: Der Server kann weder mithören noch zusehen. Öffentliche Räume sind offen – dort lesen jedes Mitglied und der Server mit. Metadaten wie Lesestände oder wer wann schreibt, sieht der Server weiterhin."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Was passiert, wenn ich ein Gerät verliere oder ein neues bekomme?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ein neues Gerät meldest du an und bestätigst es auf einem deiner anderen Geräte – beide zeigen denselben Code. Danach liest es den ganzen Verlauf aus dem verschlüsselten Konto-Tresor. Sind alle Geräte weg, holst du Konto und Verlauf mit dem Wiederherstellungsschlüssel zurück, den du beim Registrieren einmal aufschreibst. Eine Backup-Datei gibt es nicht. Ein verlorenes Gerät entfernst du in den Einstellungen unter Sicherheit; es ist sofort abgemeldet, und du bekommst einen neuen Wiederherstellungsschlüssel. Kann jemand anderes das Gerät benutzen, erneuerst du dort auch deine Konto-Identität; dein Verlauf bleibt."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Warum kein WebRTC?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Weil Inferno für Voice keinen NAT-Traversal-Stack bei jedem in der Crew braucht. Die Sprache läuft über ein schlankes UDP-Relay auf eurem Server: einfacher zu betreiben, leichter zu kontrollieren, wenig Verzögerung – näher an TeamSpeak und Mumble als an einem Browser-Call."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Gibt es Inferno fürs Handy?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Für Android (ab 7.0) gibt es eine APK, Push-to-Talk geht dort auch per Lautstärketaste. Die iOS-App (ab iOS 15) installierst du unsigniert über AltStore; sie ist noch experimentell, nicht auf echter Hardware getestet, und Push-Benachrichtigungen bei geschlossener App fehlen noch."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Zum Inhalt springen</a>
+
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="m2 2 20 20M9 9v3a3 3 0 0 0 4.6 2.6M15 10V5a3 3 0 0 0-5.9-.8M5 10v2a7 7 0 0 0 10.7 6M19 10v2a7 7 0 0 1-.6 2.8M12 19v3M8 22h8"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15 7l3 3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 10 8 10 8a18.5 18.5 0 0 1-2.1 3.2M6.6 6.6A18.3 18.3 0 0 0 2 12s3 8 10 8a10.9 10.9 0 0 0 5.4-1.4"/></symbol>
+    <symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9Z"/><path d="M19 3v3M20.5 4.5h-3M5 17v4M7 19H3"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m4 17 6-6-6-6M12 19h8"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5M9 7V2M15 7V2M6 7h12v4a6 6 0 0 1-12 0Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7-2.9 7-6.6 0-3.1-1.8-5.2-3.6-6.9C13.9 7 13 4.7 13 2c-2.4 1.7-4.8 4.2-4.8 7.1 0 1.4.5 2.4 1.1 3.3-1.1.9-2.3 2.2-2.3 4.2C7 19.3 9.2 22 12 22Z"/></symbol>
+    <symbol id="i-lock-open" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2.5h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v4h-4"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4.5 18.5a9 9 0 1 1 15 0"/><path d="m12 14 4-4.2"/><circle cx="12" cy="14.5" r="1.5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 8-11h-6Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8.5 8.5 0 1 1 10 3.6 7 7 0 0 0 20 14Z"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6h12M8.5 12h12M8.5 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18h16l1.2-9.5-5.2 3.2L12 5.5 8 11.7 2.8 8.5Z"/></symbol>
+    <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m12 12 8-4.5M12 12 4 7.5M12 12v9"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M9 4 7 20M17 4l-2 16M4 9h16M4 15h16"/></symbol>
+  </svg>
+
+  <header class="site-header" id="top">
+    <div class="header-inner container">
+      <a class="brand" href="index.html">
+        <span class="brand-mark"><img src="assets/img/symbol-96.webp" width="40" height="37" alt=""></span>
+        <span class="brand-text"><strong>INFERNO</strong><em>THE MESSENGER</em></span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Hauptnavigation">
+        <a href="#features" data-scrollspy>Funktionen</a>
+        <a href="#voice" data-scrollspy>Voice</a>
+        <a href="#technik" data-scrollspy>Technik</a>
+        <a href="#security" data-scrollspy>Sicherheit</a>
+        <a href="#gallery" data-scrollspy>Einblicke</a>
+        <a href="#setup" data-scrollspy>Schnellstart</a>
+        <a href="#faq" data-scrollspy>FAQ</a>
+        <a class="btn btn--primary btn--sm nav-cta" href="#setup">Jetzt starten <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </nav>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menü öffnen">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  </header>
+  <div class="nav-backdrop" hidden></div>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="start" aria-labelledby="hero-title">
+      <div class="hero-aura" aria-hidden="true"></div>
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <canvas class="embers" id="embers" aria-hidden="true"></canvas>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="hero-topline">
+            <span class="version-pill"><span class="pulse-dot"></span> v0.1.0 · Vorabversion</span>
+            <span class="topline-sep" aria-hidden="true"></span>
+            <span>Self-hosted · Desktop &amp; Mobile</span>
+          </div>
+
+          <p class="hero-slogan"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-flame"/></svg> THE MESSENGER.</p>
+
+          <h1 id="hero-title">
+            <span class="sr-only">Inferno – </span>
+            <span class="hero-title-line">Dein Server.</span>
+            <span class="hero-title-line">Deine Crew.</span>
+            <span class="hero-title-line">Keiner <em>hört mit.</em></span>
+          </h1>
+
+          <p class="hero-lead">Chat und Voice in einem Raum, auf eurem eigenen Server. Flüstern, private Räume und alles im Voice sind Ende-zu-Ende-verschlüsselt. Keine Cloud, kein Tracking, keine Werbung.</p>
+
+          <div class="hero-actions">
+            <a class="btn btn--primary" href="#setup">Jetzt starten <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--ghost" href="#features">Features ansehen</a>
+          </div>
+
+          <ul class="hero-checks" aria-label="Eigenschaften">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Kostenlos &amp; Open Source</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Keine Cloud, kein Tracking</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Voice Ende-zu-Ende-verschlüsselt</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual">
+          <img class="hero-emblem" src="assets/img/symbol-600.webp" width="600" height="550" alt="" aria-hidden="true">
+          <div class="app-window">
+            <div class="app-bar">
+              <span class="app-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="app-title">INFERNO <i>·</i> LOBBY</span>
+              <span class="app-live"><i></i> LIVE</span>
+              <button class="hero-theme" type="button" aria-label="Helles Design zeigen" aria-pressed="false" title="Helles Design zeigen">
+                <svg class="icon theme-icon theme-icon--sun" aria-hidden="true"><use href="#i-sun"/></svg>
+                <svg class="icon theme-icon theme-icon--moon" aria-hidden="true"><use href="#i-moon"/></svg>
+              </button>
+            </div>
+            <div class="app-shot">
+              <img id="hero-shot" src="assets/img/voice.webp" width="1600" height="1012" alt="Inferno am Desktop: die Lobby mit Chat, Voice-Karte und Mitgliederliste" fetchpriority="high" decoding="async">
+            </div>
+          </div>
+
+          <div class="float-card float-card--voice">
+            <div class="float-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+            <div>
+              <strong>Voice verbunden</strong>
+              <small>1 ms · 0,0 % Verlust</small>
+            </div>
+          </div>
+
+          <div class="float-card float-card--secure">
+            <span class="float-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+            <div>
+              <strong>Ende-zu-Ende-verschlüsselt</strong>
+              <small>Voice · Flüstern · private Räume</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <a class="hero-scroll" href="#proof" aria-label="Weiter zu den Zahlen">
+        <span>Scroll</span><i aria-hidden="true"></i>
+      </a>
+    </section>
+
+    <section class="proof" id="proof" aria-label="Inferno in Zahlen">
+      <div class="container">
+        <div class="proof-grid">
+          <div class="proof-item">
+            <strong><span data-count="20">20</span><em>ms</em></strong>
+            <p>Opus-Frames. Kurz genug für schnelle Callouts.</p>
+          </div>
+          <div class="proof-item">
+            <strong><span data-count="48">48</span><em>kHz</em></strong>
+            <p>Sprachqualität, die nicht nach Telefon klingt.</p>
+          </div>
+          <div class="proof-item">
+            <strong><span data-count="0">0</span><em>Cloud</em></strong>
+            <p>Kein Tracking, keine Werbung, keine Analytics.</p>
+          </div>
+          <div class="proof-item">
+            <strong><span data-count="100">100</span><em>%</em></strong>
+            <p>Dein Server. Deine Regeln. Deine Daten.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Funktionen</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="features-title">Alles, was deine Crew braucht.<br><span class="text-dim">Nichts, was sie ausbremst.</span></h2>
+            <p class="section-sub">Kein Server-Baukasten, keine sieben Klicks bis zum Mikro. Du kommst rein, siehst, wer da ist, und redest los.</p>
+          </div>
+        </header>
+
+        <div class="bento">
+          <article class="feature feature--voice reveal">
+            <span class="feature-num" aria-hidden="true">01</span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></span>
+            <h3>Voice first. Ohne Umwege.</h3>
+            <p>Raum auf, Voice an, losreden. Die Sprache geht direkt über euren Server, mit wenig Verzögerung. Push-to-Talk klappt auch, während das Spiel im Vordergrund läuft.</p>
+            <span class="feature-tag">Push-to-Talk · global</span>
+            <div class="wave" aria-hidden="true">
+              <span style="--h:38%;--d:.0s"></span><span style="--h:62%;--d:.1s"></span><span style="--h:88%;--d:.2s"></span><span style="--h:46%;--d:.3s"></span><span style="--h:72%;--d:.4s"></span><span style="--h:100%;--d:.5s"></span><span style="--h:54%;--d:.6s"></span><span style="--h:80%;--d:.7s"></span><span style="--h:34%;--d:.8s"></span><span style="--h:68%;--d:.9s"></span><span style="--h:92%;--d:1s"></span><span style="--h:44%;--d:.15s"></span><span style="--h:76%;--d:.25s"></span><span style="--h:58%;--d:.35s"></span><span style="--h:96%;--d:.45s"></span><span style="--h:40%;--d:.55s"></span><span style="--h:70%;--d:.65s"></span><span style="--h:86%;--d:.75s"></span><span style="--h:50%;--d:.85s"></span><span style="--h:64%;--d:.95s"></span>
+            </div>
+          </article>
+
+          <article class="feature feature--room reveal" style="--d:.08s">
+            <span class="feature-num" aria-hidden="true">02</span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg></span>
+            <h3>Ein Raum für Chat und Voice.</h3>
+            <p>Text und Voice teilen sich denselben Raum. Kein Hin und Her zwischen Text- und Sprachkanälen – alles bleibt an einem Ort.</p>
+            <div class="mini-chat" aria-hidden="true">
+              <div class="mini-msg">
+                <span class="mini-ava">NO</span>
+                <div><b>Nora <i>04:49</i></b><p>Ab 20 Uhr ist die Lobby offen. 🔥</p></div>
+              </div>
+              <div class="mini-msg">
+                <span class="mini-ava mini-ava--alt">KA</span>
+                <div><b>Kai <i>04:50</i></b><p>Bin dabei. Headset liegt bereit.</p></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature feature--whisper reveal" style="--d:.04s">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></span>
+            <h3>Flüstern &amp; Kontakte</h3>
+            <p>Zu zweit schreiben, immer Ende-zu-Ende-verschlüsselt. Mit Verlauf, Tippanzeige und deiner Kontaktliste – deine Räume bleiben im Blick.</p>
+          </article>
+
+          <article class="feature feature--e2ee reveal" style="--d:.08s">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+            <h3>Verschlüsselt. Ohne Schalter.</h3>
+            <p>Flüstern und private Räume sind immer Ende-zu-Ende-verschlüsselt, samt Anhängen und Reaktionen. Voice und Bildschirm teilen sind es in jedem Raum. Der Schlüsselaustausch ist auch gegen Quantencomputer gewappnet.</p>
+          </article>
+
+          <article class="feature feature--host reveal" style="--d:.12s">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+            <h3>Dein Server. Deine Daten.</h3>
+            <p>Keine Cloud, kein Tracking, keine Werbung. Ihr betreibt den Server selbst – unter Linux, Windows, macOS oder in Docker. Alles bleibt bei euch.</p>
+          </article>
+
+          <article class="feature reveal" style="--d:.04s">
+            <span class="feature-num" aria-hidden="true">06</span>
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3>Moderation, die schützt.</h3>
+            <p>Admin, Moderator, Mitglied: Rollen, Mute, Kick und Ban setzt der Server durch, nicht nur die App. Jede Aktion landet im Moderationsprotokoll.</p>
+            <div class="role-pills" aria-hidden="true">
+              <span><i></i>Admin</span><span><i></i>Moderator</span><span><i></i>Mitglied</span>
+            </div>
+          </article>
+
+          <article class="feature reveal" style="--d:.08s">
+            <span class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span>
+            <h3>Mehr als nur reden.</h3>
+            <p>Dateien bis 25 MB, Bilder direkt im Verlauf, Bildschirm teilen, Reaktionen, Suche, helles und dunkles Design. Alles da, nichts aufgeblasen.</p>
+            <div class="tag-row" aria-hidden="true">
+              <span>Anhänge</span><span>Bildschirm teilen</span><span>Designs</span><span>Suche</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section matrix" id="umfang" aria-labelledby="matrix-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Im Vergleich</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="matrix-title">Alles auf einen Blick.<br><span class="text-dim">Nichts Überflüssiges.</span></h2>
+            <p class="section-sub">Stand: Version 0.1.0. Oben das Wichtigste, hier alles nach Bereichen sortiert.</p>
+          </div>
+        </header>
+
+        <div class="feature-tabs js-tabs" role="tablist" aria-label="Feature-Bereiche">
+          <button class="feature-tab is-active" id="ftab-chat" type="button" role="tab" aria-selected="true" aria-controls="fpanel-chat" tabindex="0">Chat &amp; Räume <span aria-hidden="true">9</span></button>
+          <button class="feature-tab" id="ftab-voice" type="button" role="tab" aria-selected="false" aria-controls="fpanel-voice" tabindex="-1">Voice &amp; Bildschirm teilen <span aria-hidden="true">9</span></button>
+          <button class="feature-tab" id="ftab-security" type="button" role="tab" aria-selected="false" aria-controls="fpanel-security" tabindex="-1">Sicherheit &amp; E2EE <span aria-hidden="true">6</span></button>
+          <button class="feature-tab" id="ftab-admin" type="button" role="tab" aria-selected="false" aria-controls="fpanel-admin" tabindex="-1">Admin &amp; Betrieb <span aria-hidden="true">6</span></button>
+        </div>
+
+        <div class="feature-panels">
+          <div class="feature-panel is-active" id="fpanel-chat" role="tabpanel" aria-labelledby="ftab-chat">
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-hash"/></svg></span></div>
+              <h3>Räume &amp; Flüstern</h3>
+              <p>Verlauf, Live-Zustellung, Tippanzeige, Bearbeiten und Löschen, Entwürfe pro Gespräch und erneutes Senden nach einem Verbindungsabbruch.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></span></div>
+              <h3>Antworten mit Bezug</h3>
+              <p>Antworten mit Vorschau, Zitat und Sprung zur Originalnachricht – klarer Bezug statt Thread-Dschungel.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg></span></div>
+              <h3>Acht Reaktionen</h3>
+              <p>Feste Emoji-Reaktionen mit Live-Zählern und eigener Reaktion. In Flüstern und privaten Räumen Ende-zu-Ende-verschlüsselt: Gezählt wird auf deinem Gerät.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span></div>
+              <h3>Suche, auch verschlüsselt</h3>
+              <p>Öffentliche Räume durchsucht der Server, Flüstern und private Räume die App auf deinem Gerät. Treffer öffnen den Kontext und heben die Nachricht hervor.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span></div>
+              <h3>Mehrfach-Anhänge</h3>
+              <p>Bis zu 8 Anhänge à 25 MB per Dateiauswahl, Drag &amp; Drop oder Zwischenablage, mit Fortschritt. Bilder bis 10 MB stehen direkt im Verlauf, auf dem Handy nur im WLAN.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span></div>
+              <h3>Private Räume</h3>
+              <p>Ein Raumcode zum Teilen: Wer ihn hat, ist sofort drin. Kontakte holst du auch direkt dazu. Mit Mitgliederliste, neuem Code per Klick und auf Wunsch selbstlöschenden Nachrichten.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span></div>
+              <h3>Kontakte</h3>
+              <p>Deine Kontaktliste mit Online-Status und direktem Sprung ins Flüstern.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+              <h3>Lesestände</h3>
+              <p>Lesestände pro Raum und Flüstern, abgeglichen zwischen deinen Geräten.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg></span></div>
+              <h3>Benachrichtigungen</h3>
+              <p>System- und In-App-Benachrichtigungen, pro Raum stummschaltbar, mit Nicht-stören-Modus und 5-/10-Sekunden-Fenstern.</p>
+            </article>
+          </div>
+
+          <div class="feature-panel" id="fpanel-voice" role="tabpanel" aria-labelledby="ftab-voice" hidden>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></span></div>
+              <h3>Opus-Voice</h3>
+              <p>48 kHz, 20-ms-Frames, 32 kbit/s VBR, UDP-Relay, Jitter-Buffer und Mischen mehrerer Sprecher.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg></span></div>
+              <h3>Lautstärke pro Sprecher</h3>
+              <p>Lautstärke für jeden Sprecher einzeln. Mute und Deafen sehen alle im Voice sofort.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></span></div>
+              <h3>Push-to-Talk &amp; Hotkeys</h3>
+              <p>Voice-Aktivierung oder Push-to-Talk – global unter Windows, Linux (X11) und Android (Lautstärketaste), auch während das Spiel im Vordergrund läuft.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></span></div>
+              <h3>Auto-Reconnect</h3>
+              <p>Verbindung weg? Inferno verbindet sich selbst neu. Dazu Statusanzeige, Latenztest und optionales Mithören des Mikros.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg></span></div>
+              <h3>Bildschirm teilen</h3>
+              <p>Im Voice und Ende-zu-Ende-verschlüsselt, 5–15 fps, mit Quellen-, FPS- und Auflösungswahl. Desktop: Windows und Linux/X11 (FFmpeg erforderlich), nicht unter Wayland und macOS; außerdem Android und iOS (solange die App im Vordergrund ist).</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg></span></div>
+              <h3>Live-Diagnose</h3>
+              <p>Signal-RTT, Paketverlust, Jitter und RX/TX-Frames direkt in der Voice-Karte.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span></div>
+              <h3>Bedienung</h3>
+              <p>Kontextmenüs für Räume, Mitglieder und Nachrichten, Favoriten, „Alle als gelesen“ und Tray-Modus.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+              <h3>Barrierefreiheit</h3>
+              <p>Sichtbare Fokusse, Screenreader-Namen, Live-Ansage von Toasts, reduzierte Bewegung und F6-Fokusbereiche.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span></div>
+              <h3>Präsenz</h3>
+              <p>Online-Liste, Voice-Teilnehmer pro Raum, Statuszeile und Admin-/Moderator-Kennzeichnung.</p>
+            </article>
+          </div>
+
+          <div class="feature-panel" id="fpanel-security" role="tabpanel" aria-labelledby="ftab-security" hidden>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span></div>
+              <h3>E2EE-Nachrichten</h3>
+              <p>Immer an in Flüstern und privaten Räumen; öffentliche Räume sind offen und als solche gekennzeichnet. Absenderschlüssel, hybrider Schlüsselaustausch (ECDH P-256 und ML-KEM-768), doppelt signierte Konto-Identität (ECDSA und ML-DSA-65), Sicherheitsnummer und Gerätebestätigung per Ziffern oder QR-Code.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></span></div>
+              <h3>Voice-E2EE</h3>
+              <p>Alles im Voice Ende-zu-Ende-verschlüsselt, ohne Schalter: AES-256-GCM-Frames, Epochen-Keys hybrid übergeben (ECDH P-256 und ML-KEM-768), neuer Schlüssel alle zwei Minuten. Wem der Schlüssel fehlt, sehen alle im Raum.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span></div>
+              <h3>TLS &amp; Pinning</h3>
+              <p>TLS 1.2/1.3 mit automatisch erzeugtem Zertifikat und SHA-256-Pinning im Client; optional echte CA-Zertifikate per Reverse Proxy.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></span></div>
+              <h3>Argon2id &amp; Sessions</h3>
+              <p>64 MiB, 3 Iterationen, 4 Threads. JWT für 15 Minuten plus rotierende Refresh-Tokens für 30 Tage mit Reuse-Detection.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock-open"/></svg></span></div>
+              <h3>2FA &amp; Passkeys</h3>
+              <p>TOTP-Authenticator mit verschlüsseltem Secret und Recovery-Codes; WebAuthn/FIDO2 mit mehreren Geräte-Passkeys.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span></div>
+              <h3>At-Rest &amp; Rate-Limits</h3>
+              <p>Anhänge AES-256-GCM-verschlüsselt mit Key-Rotation, Rechte 0700/0600, optionaler ClamAV-Scan und Limits für Auth, Chat und Voice.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span></div>
+              <h3>Tresor &amp; Wiederherstellung</h3>
+              <p>Jedes bestätigte Gerät liest den ganzen Verlauf aus dem verschlüsselten Konto-Tresor. Neue Geräte bestätigst du mit einem Code; sind alle weg, hilft der Wiederherstellungsschlüssel. Eine Backup-Datei gibt es nicht.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-flame"/></svg></span></div>
+              <h3>Selbstlöschende Nachrichten</h3>
+              <p>Pro Flüstern oder privatem Raum ein Timer von 5 Minuten bis 4 Wochen. Danach verschwinden Nachrichten samt Anhängen auf allen Geräten und dem Server; die Schlüssel dazu wechseln wöchentlich.</p>
+            </article>
+          </div>
+
+          <div class="feature-panel" id="fpanel-admin" role="tabpanel" aria-labelledby="ftab-admin" hidden>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-crown"/></svg></span></div>
+              <h3>Rollen &amp; Moderation</h3>
+              <p>Admin, Moderator, Mitglied. Rollenwechsel, Mute, Kick, Ban und Unban – der Server setzt sie durch.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span></div>
+              <h3>Moderationsprotokoll</h3>
+              <p>Wer was mit wem gemacht hat, mit Grund und Ablauf – dauerhaft gespeichert.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span></div>
+              <h3>Verwaltung</h3>
+              <p>Das erste Konto wird Admin, nur mit dem Setup-Code aus dem Serverlog. Räume anlegen/löschen, Einladungen mit Ablauf und Nutzungslimit, als Link oder QR-Code mit Serverschlüssel. Der Serverzustand zeigt sofort, wenn ein Backup oder eine Wartungsaufgabe scheitert.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span></div>
+              <h3>Headless-Betrieb</h3>
+              <p>ASP.NET-Core-Server ohne GUI: SQLite (WAL), Serilog-Dateilogs, Docker als Nicht-root und systemd-tauglich.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg></span></div>
+              <h3>Konfiguration</h3>
+              <p>appsettings.json oder Umgebungsvariablen (<code class="matrix-code">Inferno__*</code>): Name, Motd, Ports, Limits und PublicHost für TLS-SAN.</p>
+            </article>
+            <article class="matrix-card">
+              <div class="matrix-top"><span class="matrix-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span></div>
+              <h3>Tests inklusive</h3>
+              <p>Unit-Tests für Krypto, Tokens und Voice-Protokoll plus Integrationstests gegen einen echten In-Process-Server.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section voice" id="voice" aria-labelledby="voice-title">
+      <div class="voice-glow" aria-hidden="true"></div>
+      <div class="container voice-grid">
+        <div class="voice-copy">
+          <p class="eyebrow">Voice Engine</p>
+          <h2 class="section-title" id="voice-title">Klingt, als würdet ihr nebeneinandersitzen.</h2>
+          <p class="voice-lead">Kein WebRTC, kein Umweg: Die Sprache läuft direkt über euren eigenen Server. Wenig Overhead, wenig Verzögerung – und Ende-zu-Ende-verschlüsselt.</p>
+
+          <ul class="voice-list">
+            <li>
+              <span class="voice-list-icon"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg></span>
+              <div><h3>Opus 48 kHz, 20-ms-Frames</h3><p>32 kbit/s VBR, High-Pass, Gain und VAD – klarer Klang bei wenig Bandbreite.</p></div>
+            </li>
+            <li>
+              <span class="voice-list-icon"><svg class="icon" aria-hidden="true"><use href="#i-plug"/></svg></span>
+              <div><h3>UDP-Relay ohne NAT-Traversal</h3><p>Der Server verteilt die Pakete. Ports öffnen muss nur der Server, nicht jeder in der Crew.</p></div>
+            </li>
+            <li>
+              <span class="voice-list-icon"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></span>
+              <div><h3>Push-to-Talk, auch global</h3><p>Mit Hotkeys unter Windows und Linux (X11), auf Android per Lautstärketaste. Du bleibst im Spiel, nicht im Menü.</p></div>
+            </li>
+            <li>
+              <span class="voice-list-icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"/></svg></span>
+              <div><h3>Live-Diagnose &amp; Verschlüsselung</h3><p>RTT, Paketverlust, Jitter und Frames live im Blick. Alles im Voice ist Ende-zu-Ende-verschlüsselt.</p></div>
+            </li>
+          </ul>
+
+          <a class="voice-link" href="#technik">So funktioniert die Voice-Pipeline <svg class="icon icon--xs" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+
+        <div class="voice-visual reveal">
+          <div class="voice-console" aria-hidden="true">
+            <div class="console-top">
+              <div>
+                <span class="console-label">RAUM</span>
+                <strong><i>#</i> Lobby</strong>
+              </div>
+              <div class="console-status">
+                <span class="console-live"><i></i> Voice verbunden</span>
+                <span class="console-timer">00:05</span>
+              </div>
+            </div>
+
+            <div class="console-users">
+              <div class="console-user is-speaking">
+                <span class="console-ava">NO</span>
+                <div class="console-user-meta"><strong>Nora</strong><small>spricht</small></div>
+                <div class="console-bars"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <svg class="icon console-mic" aria-hidden="true"><use href="#i-mic"/></svg>
+              </div>
+              <div class="console-user">
+                <span class="console-ava console-ava--alt">FI</span>
+                <div class="console-user-meta"><strong>Finn</strong><small>im Raum</small></div>
+                <div class="console-bars console-bars--idle"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <svg class="icon console-mic" aria-hidden="true"><use href="#i-mic"/></svg>
+              </div>
+              <div class="console-user">
+                <span class="console-ava console-ava--alt2">MA</span>
+                <div class="console-user-meta"><strong>Mara</strong><small>stumm</small></div>
+                <div class="console-bars console-bars--idle"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+                <svg class="icon console-mic is-muted" aria-hidden="true"><use href="#i-mic-off"/></svg>
+              </div>
+            </div>
+
+            <div class="console-foot">
+              <div><span>RTT</span><strong>1 ms</strong></div>
+              <div><span>Verlust</span><strong>0,0 %</strong></div>
+              <div><span>Jitter</span><strong>2 ms</strong></div>
+              <div><span>Crypto</span><strong>AES-256</strong></div>
+            </div>
+          </div>
+
+          <span class="voice-badge voice-badge--a"><i></i> 20 ms Frames</span>
+          <span class="voice-badge voice-badge--b"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-lock"/></svg> E2EE</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tech" id="technik" aria-labelledby="tech-title">
+      <div class="tech-glow" aria-hidden="true"></div>
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Technik</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="tech-title">Zwei Prozesse.<br><span class="text-dim">Ein klares Protokoll.</span></h2>
+            <p class="section-sub">Ein Avalonia-Client gegen einen headless ASP.NET-Core-Server – verbunden über HTTPS/SignalR und UDP-Voice. Kein WebRTC-Stack, keine Blackbox.</p>
+          </div>
+        </header>
+
+        <div class="pipeline-wrap reveal">
+          <ol class="pipeline" aria-label="Voice-Pipeline vom Mikrofon bis zur Wiedergabe">
+            <li class="pipe-step">
+              <span class="pipe-num" aria-hidden="true">01</span>
+              <span class="pipe-icon"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></span>
+              <h3>Mikrofon</h3>
+              <p>High-Pass + Gain</p>
+            </li>
+            <li class="pipe-step">
+              <span class="pipe-num" aria-hidden="true">02</span>
+              <span class="pipe-icon"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+              <h3>Gate</h3>
+              <p>VAD / Push-to-Talk</p>
+            </li>
+            <li class="pipe-step">
+              <span class="pipe-num" aria-hidden="true">03</span>
+              <span class="pipe-icon"><svg class="icon" aria-hidden="true"><use href="#i-gauge"/></svg></span>
+              <h3>Opus</h3>
+              <p>48 kHz · 32 kbit/s VBR · 20 ms</p>
+            </li>
+            <li class="pipe-step">
+              <span class="pipe-num" aria-hidden="true">04</span>
+              <span class="pipe-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+              <h3>AES-256-GCM</h3>
+              <p>eigener Schlüssel pro Sitzung</p>
+            </li>
+            <li class="pipe-step">
+              <span class="pipe-num" aria-hidden="true">05</span>
+              <span class="pipe-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+              <h3>UDP-Relay</h3>
+              <p>Heartbeat · kein NAT-Traversal</p>
+            </li>
+            <li class="pipe-step">
+              <span class="pipe-num" aria-hidden="true">06</span>
+              <span class="pipe-icon"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg></span>
+              <h3>Playback</h3>
+              <p>Jitter-Buffer · Mix · Volume</p>
+            </li>
+          </ol>
+        </div>
+
+        <div class="arch-grid reveal">
+          <article class="arch-card">
+            <div class="arch-head">
+              <span class="arch-icon"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg></span>
+              <div><small>CLIENT · DESKTOP</small><h3>Inferno.Client</h3></div>
+            </div>
+            <p>Avalonia-App mit MVVM, Audio-Pipeline, Opus, SignalR und globalen Hotkeys – für Linux, Windows und macOS.</p>
+            <ul class="chip-list" aria-label="Client-Technologien">
+              <li>MVVM</li><li>SoundFlow / miniaudio</li><li>Concentus / Opus</li><li>SignalR</li><li>UDP-Voice</li><li>SharpHook</li>
+            </ul>
+          </article>
+
+          <div class="arch-link" aria-hidden="true">
+            <span class="arch-arrow"><i></i> HTTPS / SignalR</span>
+            <span class="arch-arrow arch-arrow--rev"><i></i> UDP Voice · 5444</span>
+          </div>
+
+          <article class="arch-card">
+            <div class="arch-head">
+              <span class="arch-icon"><svg class="icon" aria-hidden="true"><use href="#i-server"/></svg></span>
+              <div><small>SERVER · HEADLESS</small><h3>Inferno.Server</h3></div>
+            </div>
+            <p>Minimal APIs, SignalR-Hub, Auth, Admin und Voice-Relay. Läuft als systemd-Dienst, Container oder Konsole.</p>
+            <ul class="chip-list" aria-label="Server-Technologien">
+              <li>Minimal APIs</li><li>SignalR-Hub</li><li>Auth &amp; Admin</li><li>EF Core</li><li>Voice-Relay</li><li>SQLite (WAL)</li>
+            </ul>
+          </article>
+        </div>
+
+        <ul class="module-strip reveal" aria-label="Projektstruktur">
+          <li><code>src/Inferno.Client</code><small>Avalonia Desktop</small></li>
+          <li><code>src/Inferno.Server</code><small>Headless Server</small></li>
+          <li><code>src/Inferno.Shared</code><small>DTOs &amp; Protokoll</small></li>
+          <li><code>tests/</code><small>Unit &amp; Integration</small></li>
+          <li><code>deploy/</code><small>systemd &amp; Proxy</small></li>
+        </ul>
+
+        <p class="tech-foot reveal">Bereit für den eigenen Server? <a href="#setup">Zum Schnellstart <svg class="icon icon--xs" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+    </section>
+
+    <section class="section security" id="security" aria-labelledby="security-title">
+      <div class="security-glow" aria-hidden="true"></div>
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Sicherheit</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="security-title">Keiner hört mit.<br><span class="text-dim">Auch nicht dein Server.</span></h2>
+            <p class="section-sub">Voice und Bildschirm teilen sind in jedem Raum Ende-zu-Ende-verschlüsselt, Flüstern und private Räume immer. Nur öffentliche Räume sind offen – die App zeigt das an.</p>
+          </div>
+        </header>
+
+        <div class="security-grid">
+          <article class="sec-card reveal">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></span>
+            <h3>Ende-zu-Ende, ohne Schalter</h3>
+            <p>Immer an in Flüstern und privaten Räumen, samt Anhängen und Reaktionen: ECDH/ECDSA, ML-KEM-768 und ML-DSA-65, Absenderschlüssel, signierte Envelopes und Sicherheitsnummer. Jedes bestätigte Gerät liest den Verlauf aus dem verschlüsselten Tresor. Öffentliche Räume sind nicht Ende-zu-Ende-verschlüsselt; dort lesen der Server und jedes Mitglied mit.</p>
+            <span class="sec-tag">E2EE</span>
+          </article>
+          <article class="sec-card reveal" style="--d:.05s">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-volume"/></svg></span>
+            <h3>Voice ohne Mithörer</h3>
+            <p>Alles im Voice ist Ende-zu-Ende-verschlüsselt, mit Epochen-Keys, die nur die Teilnehmer haben; dazu AES-256-GCM pro Sitzung als Transport, Sequenznummern und Replay-Schutz.</p>
+            <span class="sec-tag">AES-256-GCM</span>
+          </article>
+          <article class="sec-card reveal" style="--d:.1s">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3>TLS mit Certificate Pinning</h3>
+            <p>Selbstsignierte Zertifikate pinnt der Client per SHA-256-Fingerprint – weicht eins ab, verbindet er nicht und zeigt beide Fingerprints. CA-Zertifikate wie von Let's Encrypt prüft er wie ein Browser, auch nach jeder Erneuerung.</p>
+            <span class="sec-tag">SHA-256 Pin</span>
+          </article>
+          <article class="sec-card reveal">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg></span>
+            <h3>Starke Konten</h3>
+            <p>Argon2id, rotierende Refresh-Tokens, TOTP-2FA mit Recovery-Codes und Passkeys über WebAuthn/FIDO2.</p>
+            <span class="sec-tag">2FA · Passkeys</span>
+          </article>
+          <article class="sec-card reveal" style="--d:.05s">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span>
+            <h3>Rechte serverseitig</h3>
+            <p>Moderation wird dort geprüft, wo sie zählt: auf dem Server, nicht nur in der App. Jede Aktion landet im Moderationsprotokoll.</p>
+            <span class="sec-tag">Audit Log</span>
+          </article>
+          <article class="sec-card reveal" style="--d:.1s">
+            <span class="sec-icon"><svg class="icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span>
+            <h3>Keine Cloud</h3>
+            <p>Kein Tracking, keine Werbung, keine Analytics. Deine Daten liegen auf deinem Server – in SQLite und im Datenverzeichnis – und in keiner Cloud.</p>
+            <span class="sec-tag">Zero Tracking</span>
+          </article>
+        </div>
+
+        <div class="security-badges reveal" aria-label="Sicherheitsstandards">
+          <span><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg> Argon2id</span>
+          <span><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg> AES-256-GCM</span>
+          <span><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg> TLS Pinning</span>
+          <span><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg> TOTP</span>
+          <span><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg> WebAuthn</span>
+          <span><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg> Open Source (MPL 2.0)</span>
+        </div>
+
+        <aside class="threat-panel reveal" aria-labelledby="threat-title">
+          <img class="threat-emblem" src="assets/img/symbol-600.webp" width="600" height="550" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <div class="threat-intro">
+            <p class="eyebrow">Grenzen</p>
+            <h3 id="threat-title">Ehrlich zu den Grenzen.</h3>
+            <p>Was Inferno nicht schützt, steht hier. So weißt du, worauf du dich verlassen kannst – statt es nur zu glauben.</p>
+            <span class="threat-stamp"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-eye-off"/></svg> Vollständig dokumentiert in docs/SECURITY.md</span>
+          </div>
+
+          <ul class="threat-list">
+            <li>
+              <span class="threat-marker" aria-hidden="true">01</span>
+              <div><strong>Voice-Metadaten bleiben sichtbar</strong><p>Der Server sieht im Voice nur verschlüsselte Daten – aber wer wann wie lange spricht und wie groß die Pakete sind. Ein Gerät ohne bestätigten Schlüssel kommt nicht in den Voice.</p></div>
+            </li>
+            <li>
+              <span class="threat-marker" aria-hidden="true">02</span>
+              <div><strong>Metadaten sind nicht E2EE</strong><p>Lesestände, Verbindungsdaten und wer wann schreibt oder reagiert bleiben Metadaten. Das Emoji einer Reaktion in Flüstern und privaten Räumen ist dagegen verschlüsselt.</p></div>
+            </li>
+            <li>
+              <span class="threat-marker" aria-hidden="true">03</span>
+              <div><strong>Bildschirm teilen nur im Voice</strong><p>Die Bilder sind Ende-zu-Ende-verschlüsselt und laufen über deinen Server, der nur Chiffrat im Arbeitsspeicher hält. Er sieht, wer wann teilt und wie groß die Bilder sind; zusehen kann nur, wer im Voice des Raums ist.</p></div>
+            </li>
+            <li>
+              <span class="threat-marker" aria-hidden="true">04</span>
+              <div><strong>Kein Standard-Malware-Scan</strong><p>Anhänge werden nicht automatisch geprüft. ClamAV lässt sich optional beim Upload aktivieren – Standard ist es nicht.</p></div>
+            </li>
+            <li>
+              <span class="threat-marker" aria-hidden="true">05</span>
+              <div><strong>Ein Server, kein Cluster</strong><p>Inferno läuft vorerst auf genau einem Server. Eine Sperre auf dem Datenverzeichnis verhindert versehentliche Parallelstarts.</p></div>
+            </li>
+            <li>
+              <span class="threat-marker" aria-hidden="true">06</span>
+              <div><strong>Text in öffentlichen Räumen ist nicht E2EE</strong><p>Dort lesen der Server und jedes Mitglied im Klartext mit; Voice bleibt auch dort Ende-zu-Ende-verschlüsselt. In Flüstern und privaten Räumen schützt die Verschlüsselung vor einem manipulierten Server nur, wenn ihr die Sicherheitsnummer auf einem anderen Weg vergleicht.</p></div>
+            </li>
+            <li>
+              <span class="threat-marker" aria-hidden="true">07</span>
+              <div><strong>Erste Verbindung ohne Einladung</strong><p>Bei einem selbstsignierten Zertifikat zeigt die App den Fingerprint des Serverschlüssels und fragt. Schützen kann das nur, wenn du ihn mit dem Admin abgleichst. Eine Einladung bringt den Schlüssel mit.</p></div>
+            </li>
+            <li>
+              <span class="threat-marker" aria-hidden="true">08</span>
+              <div><strong>Ein gestohlenes Gerät liest mit, bis du es entfernst</strong><p>Wer ein bestätigtes Gerät samt Zugang in die Hände bekommt, öffnet den Tresor wie du. Entferne ein verlorenes Gerät sofort in den Einstellungen: Tresor- und Wiederherstellungsschlüssel werden dabei neu, und mit „Konto-Identität erneuern“ kann es auch nichts mehr für dein Konto bestätigen. Abgelaufene selbstlöschende Nachrichten bleiben auch mit seinen alten Schlüsseln unlesbar.</p></div>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Einblicke</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="gallery-title">Ein Blick hinein.</h2>
+            <p class="section-sub">Echte Screenshots aus Desktop- und Handy-App, kein Mockup. Klick auf ein Bild für die große Ansicht.</p>
+          </div>
+        </header>
+
+        <div class="filters" role="group" aria-label="Screenshots filtern">
+          <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">Alle</button>
+          <button class="filter" type="button" data-filter="chat" aria-pressed="false">Chat</button>
+          <button class="filter" type="button" data-filter="voice" aria-pressed="false">Voice</button>
+          <button class="filter" type="button" data-filter="security" aria-pressed="false">Sicherheit</button>
+          <button class="filter" type="button" data-filter="design" aria-pressed="false">Design</button>
+          <button class="filter" type="button" data-filter="setup" aria-pressed="false">Setup</button>
+        </div>
+
+        <div class="gallery-grid" id="gallery-grid">
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="voice" data-src="assets/img/voice.webp" data-title="Voice &amp; Chat in der Lobby" data-caption="Text und Voice im selben Raum. Voice ist immer Ende-zu-Ende-verschlüsselt, auch in öffentlichen Räumen.">
+            <img src="assets/img/voice.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Die Lobby mit Chatverlauf, Voice-Karte und Mitgliederliste">
+            <span class="shot-overlay"><span class="shot-cat">Voice</span><span class="shot-title">Lobby &amp; Voice</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="chat" data-src="assets/img/whisper.webp" data-title="Flüstern" data-caption="Flüstern ist immer Ende-zu-Ende-verschlüsselt. Wer die Sicherheitsnummer verglichen hat, sieht den Kontakt als verifiziert.">
+            <img src="assets/img/whisper.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Flüstern mit einem verifizierten Kontakt">
+            <span class="shot-overlay"><span class="shot-cat">Chat</span><span class="shot-title">Flüstern</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="security" data-src="assets/img/private-room.webp" data-title="Privater Raum" data-caption="Private Räume sind immer Ende-zu-Ende-verschlüsselt. Selbstlöschende Nachrichten verschwinden nach 5 Minuten bis 4 Wochen – auf allen Geräten und auf dem Server.">
+            <img src="assets/img/private-room.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Privater Raum mit verschlüsselten Nachrichten und einem geteilten Bild">
+            <span class="shot-overlay"><span class="shot-cat">Sicherheit</span><span class="shot-title">Privater Raum</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="security" data-src="assets/img/safety-number.webp" data-title="Sicherheitsnummer" data-caption="Vergleicht die Sicherheitsnummer als Ziffern oder per QR-Code. Stimmt sie überein, liest keiner mit – auch nicht der Server.">
+            <img src="assets/img/safety-number.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Sicherheitsnummer mit QR-Code im Flüstern">
+            <span class="shot-overlay"><span class="shot-cat">Sicherheit</span><span class="shot-title">Sicherheitsnummer</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="voice" data-src="assets/img/screen-share.webp" data-title="Bildschirm teilen" data-caption="Am Desktop teilen, auch auf dem Handy zusehen. Ende-zu-Ende-verschlüsselt: Der Server leitet nur weiter, was er nicht sehen kann.">
+            <img src="assets/img/screen-share.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Anna teilt ihren Bildschirm am Desktop, Bert sieht auf dem Handy zu">
+            <span class="shot-overlay"><span class="shot-cat">Voice</span><span class="shot-title">Bildschirm teilen</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="security" data-src="assets/img/device-confirm.webp" data-title="Neues Gerät bestätigen" data-caption="Ein neues Gerät bekommt erst verschlüsselte Nachrichten, wenn du es auf einem anderen Gerät bestätigst. Beide zeigen denselben Code.">
+            <img src="assets/img/device-confirm.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Bestätigung eines neuen Geräts mit Code">
+            <span class="shot-overlay"><span class="shot-cat">Sicherheit</span><span class="shot-title">Neues Gerät</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="setup" data-src="assets/img/invite.webp" data-title="Einladung" data-caption="Eine Einladung bringt Server, Serverschlüssel und Code mit – als Link oder QR-Code. Die App füllt alles aus.">
+            <img src="assets/img/invite.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Neue Einladung mit QR-Code in der Serververwaltung">
+            <span class="shot-overlay"><span class="shot-cat">Setup</span><span class="shot-title">Einladung</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="setup" data-src="assets/img/admin.webp" data-title="Serververwaltung" data-caption="Mitglieder, Räume, Einladungen und Wartung an einem Ort. Der Serverzustand zeigt sofort, wenn ein Backup oder eine Wartungsaufgabe scheitert.">
+            <img src="assets/img/admin.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Serververwaltung mit Serverzustand und Mitgliederliste">
+            <span class="shot-overlay"><span class="shot-cat">Setup</span><span class="shot-title">Serververwaltung</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="design" data-src="assets/img/settings.webp" data-title="Einstellungen" data-caption="Design, Akzentfarbe und Schriftgröße, Audio, Sicherheit und Geräte: die Einstellungen in Bereichen, links zum Anklicken.">
+            <img src="assets/img/settings.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Einstellungen mit Design, Akzentfarbe und Schriftgröße">
+            <span class="shot-overlay"><span class="shot-cat">Design</span><span class="shot-title">Einstellungen</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="design" data-src="assets/img/light.webp" data-title="Helles Design" data-caption="Lieber hell? Dieselbe Oberfläche im hellen Design, mit gut lesbaren Namensfarben.">
+            <img src="assets/img/light.webp" width="1600" height="1012" loading="lazy" decoding="async" alt="Inferno im hellen Design">
+            <span class="shot-overlay"><span class="shot-cat">Design</span><span class="shot-title">Helles Design</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+          <button class="shot" type="button" aria-haspopup="dialog" data-category="setup" data-src="assets/img/login.webp" data-title="Anmelden &amp; Konto erstellen" data-caption="Serveradresse oder Einladung eintragen, Serverschlüssel bestätigen, anmelden. Oder mit dem Setup-Code das erste Konto anlegen – es wird Admin.">
+            <img src="assets/img/login.webp" width="1475" height="950" loading="lazy" decoding="async" alt="Anmeldebildschirm von Inferno">
+            <span class="shot-overlay"><span class="shot-cat">Setup</span><span class="shot-title">Anmelden</span><span class="shot-open" aria-hidden="true"><svg class="icon"><use href="#i-arrow"/></svg></span></span>
+          </button>
+        </div>
+
+        <!-- The phone app: portrait shots in a row of their own. -->
+        <div class="phone-strip" role="list" aria-label="Inferno auf dem Handy">
+          <figure class="phone-shot" role="listitem">
+            <img src="assets/img/mobile-welcome.webp" width="412" height="892" loading="lazy" decoding="async" alt="Willkommensseite der Handy-App mit Slogan und „Einladung einfügen“">
+            <figcaption>Willkommen</figcaption>
+          </figure>
+          <figure class="phone-shot" role="listitem">
+            <img src="assets/img/mobile-chats.webp" width="412" height="892" loading="lazy" decoding="async" alt="Chatliste mit privatem Raum, Flüstern und Räumen">
+            <figcaption>Alle Chats in einer Liste</figcaption>
+          </figure>
+          <figure class="phone-shot" role="listitem">
+            <img src="assets/img/mobile-chat.webp" width="412" height="892" loading="lazy" decoding="async" alt="Gespräch im privaten Raum auf dem Handy, mit einem Bild im Verlauf">
+            <figcaption>Gespräch</figcaption>
+          </figure>
+          <figure class="phone-shot" role="listitem">
+            <img src="assets/img/mobile-screen-share.webp" width="412" height="892" loading="lazy" decoding="async" alt="Geteilter Bildschirm auf dem Handy angesehen">
+            <figcaption>Bildschirm ansehen</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section setup" id="setup" aria-labelledby="setup-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="eyebrow">Schnellstart</p>
+          <div class="section-head-row">
+            <h2 class="section-title" id="setup-title">Dein Server.<br><span class="text-dim">In drei Schritten.</span></h2>
+            <p class="section-sub">Du brauchst das .NET 10 SDK mit ASP.NET Core Runtime und ein Headset oder Mikro und Lautsprecher. Zertifikat und Datenbank legt Inferno beim ersten Start selbst an.</p>
+          </div>
+        </header>
+
+        <div class="setup-grid">
+          <div class="steps">
+            <div class="step reveal">
+              <span class="step-num">01</span>
+              <div>
+                <h3>Server starten</h3>
+                <p>Ein Terminal, zwei Befehle. Beim ersten Start erzeugt Inferno ein TLS-Zertifikat und schreibt den SHA-256-Fingerprint ins Log, dazu den Setup-Code für das erste Konto.</p>
+              </div>
+            </div>
+            <div class="step reveal" style="--d:.06s">
+              <span class="step-num">02</span>
+              <div>
+                <h3>App verbinden</h3>
+                <p>Serveradresse eintragen, den angezeigten Fingerprint mit dem im Log vergleichen und „Vertrauen“ wählen – die App merkt sich den Serverschlüssel. Dann mit dem Setup-Code aus dem Log das erste Konto anlegen: Es wird Admin.</p>
+              </div>
+            </div>
+            <div class="step reveal" style="--d:.12s">
+              <span class="step-num">03</span>
+              <div>
+                <h3>Crew einladen</h3>
+                <p>Danach kommt nur rein, wen du einlädst. Die Einladung schickst du als Link oder QR-Code; sie bringt Server und Serverschlüssel mit, die Rückfrage zum Schlüssel entfällt.</p>
+              </div>
+            </div>
+
+            <div class="req-row reveal" style="--d:.18s" aria-label="Voraussetzungen">
+              <span>.NET 10 SDK</span>
+              <span>Linux / Windows / macOS</span>
+              <span>Mikrofon</span>
+              <span>TCP 5443 · UDP 5444</span>
+            </div>
+          </div>
+
+          <div class="code-card reveal" style="--d:.08s">
+            <div class="code-tabs js-tabs" role="tablist" aria-label="Schnellstart-Befehle">
+              <button class="code-tab" type="button" role="tab" id="tab-server" aria-selected="true" aria-controls="panel-server">1 · Server</button>
+              <button class="code-tab" type="button" role="tab" id="tab-client" aria-selected="false" aria-controls="panel-client" tabindex="-1">2 · App</button>
+            </div>
+
+            <div class="code-panel" id="panel-server" role="tabpanel" aria-labelledby="tab-server">
+              <div class="code-head">
+                <span><i class="code-dot"></i> bash</span>
+                <button class="copy-btn" type="button" data-copy-target="code-server"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-copy"/></svg> Kopieren</button>
+              </div>
+              <pre><code id="code-server"><span class="c-dim"># Im Projektordner</span>
+dotnet restore Inferno.slnx
+
+<span class="c-dim"># Terminal 1 – Server</span>
+dotnet run --project src/Inferno.Server</code></pre>
+              <p class="code-note"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-server"/></svg> Standard: HTTPS auf <code>0.0.0.0:5443</code>, Voice auf <code>5444/udp</code>.</p>
+            </div>
+
+            <div class="code-panel" id="panel-client" role="tabpanel" aria-labelledby="tab-client" hidden>
+              <div class="code-head">
+                <span><i class="code-dot"></i> bash</span>
+                <button class="copy-btn" type="button" data-copy-target="code-client"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-copy"/></svg> Kopieren</button>
+              </div>
+              <pre><code id="code-client"><span class="c-dim"># Terminal 2 – Desktop-Client</span>
+dotnet run --project src/Inferno.Client</code></pre>
+              <p class="code-note"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-lock-open"/></svg> Beim ersten Verbinden den Fingerprint vergleichen und „Vertrauen“ wählen.</p>
+            </div>
+
+            <div class="code-foot">
+              <span><i class="status-dot"></i> Setup-Code aus dem Log = Admin</span>
+              <span class="mono">v0.1.0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="faq-intro">
+          <p class="eyebrow">FAQ</p>
+          <h2 class="section-title" id="faq-title">Noch Fragen?</h2>
+          <p class="section-sub">Die wichtigsten Antworten, bevor du deinen Server aufsetzt. Noch etwas offen? Die Kontaktdaten stehen im <a href="impressum.html">Impressum</a>.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="reveal" name="faq" open>
+            <summary><span>Was kostet Inferno?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Nichts. Inferno ist Open Source unter der Mozilla Public License 2.0. Du zahlst höchstens für den Server, auf dem es läuft – und den suchst du dir selbst aus.</p></div>
+          </details>
+          <details class="reveal" style="--d:.04s" name="faq">
+            <summary><span>Brauche ich einen eigenen Server?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Ja, genau darum geht es: Eure Crew betreibt ihren Server selbst. Ein kleiner VPS, ein Heimserver oder ein Rechner im LAN reicht. Der Server läuft ohne Oberfläche – als Konsolenprogramm, systemd-Dienst oder Docker-Container.</p></div>
+          </details>
+          <details class="reveal" style="--d:.08s" name="faq">
+            <summary><span>Welche Plattformen werden unterstützt?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Die App gibt es für Linux (x64), Windows (x64), macOS (Apple Silicon und Intel, nicht signiert), Android und iOS (unsigniert, über AltStore). Den Server gibt es für Linux, Windows und macOS, als Docker-Container und experimentell für FreeBSD. Native Tests unter Windows und macOS stehen noch aus.</p></div>
+          </details>
+          <details class="reveal" style="--d:.12s" name="faq">
+            <summary><span>Sind meine Nachrichten wirklich privat?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Eure Daten liegen auf eurem Server, ohne Cloud und ohne Tracking. Flüstern und private Räume sind immer Ende-zu-Ende-verschlüsselt, samt Anhängen und Reaktionen, Voice und Bildschirm teilen in jedem Raum: Der Server kann weder mithören noch zusehen. Öffentliche Räume sind offen – dort lesen jedes Mitglied und der Server mit. Metadaten wie Lesestände oder wer wann schreibt, sieht der Server weiterhin.</p></div>
+          </details>
+          <details class="reveal" style="--d:.14s" name="faq">
+            <summary><span>Was passiert, wenn ich ein Gerät verliere oder ein neues bekomme?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Ein neues Gerät meldest du an und bestätigst es auf einem deiner anderen Geräte – beide zeigen denselben Code. Danach liest es den ganzen Verlauf aus dem verschlüsselten Konto-Tresor. Sind alle Geräte weg, holst du Konto und Verlauf mit dem Wiederherstellungsschlüssel zurück, den du beim Registrieren einmal aufschreibst. Eine Backup-Datei gibt es nicht. Ein verlorenes Gerät entfernst du in den Einstellungen unter Sicherheit; es ist sofort abgemeldet, und du bekommst einen neuen Wiederherstellungsschlüssel. Kann jemand anderes das Gerät benutzen, erneuerst du dort auch deine Konto-Identität; dein Verlauf bleibt.</p></div>
+          </details>
+          <details class="reveal" style="--d:.16s" name="faq">
+            <summary><span>Warum kein WebRTC?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Weil Inferno für Voice keinen NAT-Traversal-Stack bei jedem in der Crew braucht. Die Sprache läuft über ein schlankes UDP-Relay auf eurem Server: einfacher zu betreiben, leichter zu kontrollieren, wenig Verzögerung – näher an TeamSpeak und Mumble als an einem Browser-Call.</p></div>
+          </details>
+          <details class="reveal" style="--d:.2s" name="faq">
+            <summary><span>Gibt es Inferno fürs Handy?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <div class="faq-body"><p>Ja. Für Android (ab 7.0) gibt es eine APK, Push-to-Talk geht dort auch per Lautstärketaste. Die iOS-App (ab iOS 15) installierst du unsigniert über AltStore; sie ist noch experimentell, nicht auf echter Hardware getestet, und Push-Benachrichtigungen bei geschlossener App fehlen noch.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-panel reveal">
+          <img class="cta-emblem" src="assets/img/symbol-600.webp" width="600" height="550" alt="" aria-hidden="true" loading="lazy" decoding="async">
+          <p class="eyebrow eyebrow--center">Deine Crew wartet</p>
+          <h2 id="cta-title">Ab in den Voice.</h2>
+          <p>Server aufsetzen, Crew einladen, losreden. Mehr braucht es nicht.</p>
+          <div class="cta-actions">
+            <a class="btn btn--primary btn--lg" href="#setup">Jetzt starten <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--ghost btn--lg" href="#gallery">Screenshots ansehen</a>
+          </div>
+          <p class="cta-note"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-check"/></svg> Diese Website will kein Konto von dir. Kein Tracking, keine Cookies.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark"><img src="assets/img/symbol-96.webp" width="40" height="37" alt=""></span>
+            <span class="brand-text"><strong>INFERNO</strong><em>THE MESSENGER</em></span>
+          </a>
+          <p>Voice und Chat für deine Crew – auf eurem eigenen Server, ohne Cloud und ohne Ballast.</p>
+          <span class="footer-stamp"><i></i> Kein Tracking. Keine Cookies.</span>
+        </div>
+
+        <nav class="footer-col" aria-label="Produkt">
+          <h3>Produkt</h3>
+          <a href="#features">Funktionen</a>
+          <a href="#voice">Voice</a>
+          <a href="#technik">Technik</a>
+          <a href="#security">Sicherheit</a>
+          <a href="#gallery">Einblicke</a>
+        </nav>
+
+        <nav class="footer-col" aria-label="Ressourcen">
+          <h3>Ressourcen</h3>
+          <a href="#setup">Schnellstart</a>
+          <a href="#faq">FAQ</a>
+          <a href="#proof">Zahlen</a>
+          <a href="#top">Nach oben</a>
+        </nav>
+
+        <nav class="footer-col" aria-label="Rechtliches">
+          <h3>Rechtliches</h3>
+          <a href="datenschutz.html">Datenschutz</a>
+          <a href="impressum.html">Impressum</a>
+          <a href="impressum.html#kontakt">Kontakt</a>
+        </nav>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 Inferno contributors</p>
+        <p class="footer-meta"><span>Version 0.1.0</span><span>Lizenz: MPL 2.0</span><span>Made for your crew</span></p>
+        <a class="to-top" href="#top" aria-label="Nach oben"><svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg></a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Screenshot-Ansicht">
+    <div class="lightbox-shell">
+      <button class="lightbox-close" type="button" aria-label="Schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div class="lightbox-media">
+        <img id="lightbox-img" width="1600" height="1000" alt="">
+        <button class="lightbox-nav lightbox-prev" type="button" aria-label="Vorheriger Screenshot"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <button class="lightbox-nav lightbox-next" type="button" aria-label="Nächster Screenshot"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </div>
+      <div class="lightbox-caption">
+        <div><span id="lightbox-cat"></span><h3 id="lightbox-title"></h3><p id="lightbox-desc"></p></div>
+        <span class="lightbox-count" id="lightbox-count"></span>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

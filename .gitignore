@@ -1,0 +1,43 @@
+# Build output
+bin/
+*.ipa
+*.app
+*.xcarchive
+*.dSYM
+obj/
+publish/
+artifacts/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+
+# Runtime data
+src/Inferno.Server/data/
+src/Inferno.Server/data-dev/
+src/Inferno.Server/*.db
+src/Inferno.Server/*.db-shm
+src/Inferno.Server/*.db-wal
+*.log
+logs/
+*.pfx
+*.pem
+*.key
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Tooling
+coverage/
+TestResults/
+*.nupkg
+*.snupkg
+
+# Release packaging output (scripts/ci/release-desktop.sh)
+/dist/

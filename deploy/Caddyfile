@@ -1,0 +1,30 @@
+# Caddy reverse proxy example for Inferno.
+#
+# Caddy terminates TLS with a Let's Encrypt certificate and forwards plain HTTP
+# to the loopback listener. Voice does NOT go through this proxy: UDP 5444 must
+# stay publicly reachable on the host, because an HTTP proxy cannot carry it.
+#
+# Usage:
+#   1. Set Inferno:Https:Enabled=false and Inferno:PublicHost=inferno.example.com.
+#      Set Inferno:Passkeys:Origin=https://inferno.example.com (port 443; no :5080).
+#      The shipped appsettings.Production.json is the direct-TLS variant, not
+#      this proxy variant; use these Caddy settings as the override.
+#   2. Copy this file to /etc/caddy/Caddyfile and adjust the hostname.
+#   3. Open TCP 443 (and usually 80 for Let's Encrypt) and UDP 5444 in the
+#      firewall. Port 5443 is not used in this variant.
+
+inferno.example.com {
+	# SignalR needs WebSockets; Caddy proxies them automatically.
+	reverse_proxy 127.0.0.1:5080 {
+		# Inferno trusts X-Real-IP for rate-limit partitions only from
+		# loopback (or from Inferno:RateLimits:TrustedProxies).
+		# Keep the HTTP listener on 127.0.0.1 and do not expose port 5080.
+		header_up X-Real-IP {remote_host}
+	}
+
+	encode zstd gzip
+
+	log {
+		output file /var/log/caddy/inferno-access.log
+	}
+}

@@ -1,0 +1,59 @@
+name: cleanup artifacts
+
+# Frees the Actions artifact storage. Keeps the newest APK and IPA artifact
+# and deletes everything else (CI publish output, smoke logs, older builds).
+# Release downloads are release assets and are not affected.
+on:
+  push:
+    paths:
+      - .github/workflows/cleanup-artifacts.yml
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cleanup-artifacts
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const keepNewest = new Set(['inferno-android-apk', 'inferno-ios-ipa']);
+            const artifacts = await github.paginate(
+              github.rest.actions.listArtifactsForRepo,
+              { owner: context.repo.owner, repo: context.repo.repo, per_page: 100 });
+            artifacts.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+            const kept = new Set();
+            let deleted = 0;
+            let freed = 0;
+            for (const artifact of artifacts) {
+              if (keepNewest.has(artifact.name) && !kept.has(artifact.name) && !artifact.expired) {
+                kept.add(artifact.name);
+                core.info(`Keeping ${artifact.name} #${artifact.id} (${artifact.created_at})`);
+                continue;
+              }
+              try {
+                await github.rest.actions.deleteArtifact({
+                  owner: context.repo.owner, repo: context.repo.repo, artifact_id: artifact.id });
+                deleted++;
+                freed += artifact.size_in_bytes;
+              } catch (error) {
+                core.warning(`Could not delete ${artifact.name} #${artifact.id}: ${error.message}`);
+              }
+            }
+
+            const mb = (freed / 1024 / 1024).toFixed(1);
+            const summary = `Deleted ${deleted} of ${artifacts.length} artifacts, ${mb} MB. ` +
+              'GitHub recalculates the storage quota every 6-12 hours.';
+            core.info(summary);
+            await core.summary.addRaw(summary).write();
