@@ -59,7 +59,7 @@ jobs:
           version="$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Directory.Build.props | head -1)"
           mkdir -p artifacts
           cp "$apk" "artifacts/Inferno-Android-${version}.apk"
-          sha256sum "artifacts/Inferno-Android-${version}.apk" > "artifacts/Inferno-Android-${version}.apk.sha256"
+          (cd artifacts && sha256sum "Inferno-Android-${version}.apk" > "Inferno-Android-${version}.apk.sha256")
           ls -lh artifacts
 
       - uses: actions/upload-artifact@v4

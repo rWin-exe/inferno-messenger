@@ -152,7 +152,8 @@ jobs:
               zip -qry "../Inferno-${version}-ios.ipa" Payload
             )
           fi
-          shasum -a 256 "artifacts/Inferno-${version}-ios.ipa" > "artifacts/Inferno-${version}-ios.ipa.sha256"
+          # From inside the folder: the checksum file names the IPA next to it.
+          (cd artifacts && shasum -a 256 "Inferno-${version}-ios.ipa" > "Inferno-${version}-ios.ipa.sha256")
           echo "Built $(du -h "artifacts/Inferno-${version}-ios.ipa" | cut -f1) IPA"
           unzip -l "artifacts/Inferno-${version}-ios.ipa" | sed -n '1,20p'
 

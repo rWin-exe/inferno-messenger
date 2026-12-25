@@ -227,12 +227,6 @@ hier, nach System geordnet.
 
 ## Bedienung
 
-- [ ] **Bilder im Verlauf:** Ein Bild erscheint als Anhang mit Vorschau-
-      und Download-Knopf; angezeigt wird es erst auf Klick, im Leuchtkasten.
-      Vorschaubilder direkt im Verlauf hießen, Bilder anderer ohne Zutun zu
-      laden, zu entschlüsseln und zu dekodieren. Das kostet Datenvolumen und
-      vergrößert die Angriffsfläche (Bild-Decoder). Offen, ob und mit
-      welcher Grenze (Größe, nur Kontakte, Einstellung).
 - [ ] **Wiederherstellungsschlüssel drucken:** Der Dialog bietet Kopieren
       und „Als Datei speichern“; gedruckt wird über die gespeicherte Datei.
       Ein eigener Druckknopf fehlt (Avalonia bringt keinen Druckdialog mit).
